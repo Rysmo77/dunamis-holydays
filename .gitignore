@@ -1,0 +1,11 @@
+# Dépendances & artefacts d'outillage
+node_modules/
+.wrangler/
+*.log
+
+# Secrets locaux (ne jamais committer)
+.dev.vars
+Landing/.dev.vars
+
+# macOS
+.DS_Store

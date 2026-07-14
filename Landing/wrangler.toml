@@ -1,0 +1,16 @@
+name = "dunamis-holydays"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "dist"
+
+# Base D1 des inscriptions.
+# Créer la base puis coller l'ID renvoyé dans database_id :
+#   npx wrangler d1 create dunamis-inscriptions
+[[d1_databases]]
+binding = "DB"
+database_name = "dunamis-inscriptions"
+database_id = "REMPLACER_APRES_wrangler_d1_create"
+
+# Secrets (NE PAS mettre ici) — définis via :
+#   npx wrangler pages secret put TURNSTILE_SECRET
+#   npx wrangler pages secret put ADMIN_TOKEN
+# En local, mets-les dans dist/.dev.vars (voir dist/.dev.vars.example).
