@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Inscriptions · Dunamis HolyDays 2026</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b1734;color:#eef;margin:0;padding:24px}
+  h1{font-size:22px;margin:0 0 4px}
+  .muted{opacity:.7;font-size:14px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:9px 16px;font-weight:700}
+  .btn{background:#F7B500;color:#12102A}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.3);color:#eef}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}
+  .chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:6px 12px;font-size:13px}
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1);vertical-align:top}
+  th{position:sticky;top:0;background:#0b1734;font-size:12px;text-transform:uppercase;letter-spacing:.05em;opacity:.75}
+  tr:hover td{background:rgba(255,255,255,.04)}
+  a{color:#7cc4ff}
+  .center{max-width:420px;margin:12vh auto;text-align:center;background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:34px}
+  .center h1{margin-bottom:10px}
+  .err{color:#ff9bbf;margin-top:12px;font-size:14px}
+  .hide{display:none}
+  #wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+
+<div id="login" class="center hide">
+  <h1>Espace organisateurs</h1>
+  <div class="muted">Connecte-toi avec le compte Google autorisé pour voir les inscriptions.</div>
+  <p><button class="btn" id="signin">Se connecter avec Google</button></p>
+  <div class="err" id="login-err"></div>
+</div>
+
+<div id="app" class="hide">
+  <div class="bar" style="justify-content:space-between">
+    <div><h1>Inscriptions — Dunamis HolyDays 2026</h1>
+      <div class="muted" id="count">Chargement…</div></div>
+    <div><span class="muted" id="who"></span> <button class="btn ghost" id="signout">Déconnexion</button></div>
+  </div>
+  <div class="bar" id="chips"></div>
+  <div class="bar"><button class="btn" id="csv">⬇ Exporter en CSV</button></div>
+  <div id="wrap"><table id="tbl"><thead><tr>
+    <th>Date</th><th>Nom</th><th>Téléphone</th><th>Événement</th><th>Message</th>
+  </tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="err" id="app-err"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, collection, query, orderBy, getDocs }
+  from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCi1Jszo9KCyh0-sbvdbbawfindH_rmBO0",
+  authDomain: "dunamis-holydays.firebaseapp.com",
+  projectId: "dunamis-holydays",
+  storageBucket: "dunamis-holydays.firebasestorage.app",
+  messagingSenderId: "834007983439",
+  appId: "1:834007983439:web:0e4722554f9c3fbb5b113a",
+  measurementId: "G-E6G98QQNQC"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = (id) => document.getElementById(id);
+const loginBox = $('login'), appBox = $('app');
+let rowsData = [];
+
+$('signin').onclick = async () => {
+  $('login-err').textContent = '';
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { $('login-err').textContent = "Connexion impossible : " + (e.code || e.message); }
+};
+$('signout').onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    appBox.classList.add('hide'); loginBox.classList.remove('hide'); return;
+  }
+  loginBox.classList.add('hide'); appBox.classList.remove('hide');
+  $('who').textContent = user.email;
+  await load();
+});
+
+function fmtDate(ts) {
+  try { return ts && ts.toDate ? ts.toDate().toLocaleString('fr-FR') : ''; }
+  catch (e) { return ''; }
+}
+const esc = (v) => { const d = document.createElement('div'); d.textContent = v == null ? '' : v; return d.innerHTML; };
+
+async function load() {
+  $('app-err').textContent = '';
+  try {
+    const snap = await getDocs(query(collection(db, 'registrations'), orderBy('createdAt', 'desc')));
+    rowsData = snap.docs.map(d => d.data());
+    render();
+  } catch (e) {
+    $('count').textContent = '';
+    $('app-err').textContent = (e.code === 'permission-denied')
+      ? "Ce compte n'est pas autorisé à consulter les inscriptions."
+      : "Erreur de chargement : " + (e.code || e.message);
+  }
+}
+
+function render() {
+  $('count').textContent = rowsData.length + ' inscription(s)';
+  const by = {};
+  rowsData.forEach(r => { by[r.event] = (by[r.event] || 0) + 1; });
+  $('chips').innerHTML = Object.entries(by)
+    .map(([e, n]) => `<span class="chip">${esc(e)} · <b>${n}</b></span>`).join('');
+  $('rows').innerHTML = rowsData.map(r => {
+    const tel = String(r.telephone || '');
+    const wa = tel.replace(/[^\d]/g, '');
+    return `<tr>
+      <td>${esc(fmtDate(r.createdAt))}</td>
+      <td>${esc(r.nom)}</td>
+      <td><a href="https://wa.me/${wa}" target="_blank" rel="noopener">${esc(tel)}</a></td>
+      <td>${esc(r.event)}</td>
+      <td>${esc(r.message)}</td></tr>`;
+  }).join('');
+}
+
+$('csv').onclick = () => {
+  const cols = ['createdAt', 'nom', 'telephone', 'event', 'message'];
+  const cell = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const lines = [cols.join(',')].concat(rowsData.map(r =>
+    [fmtDate(r.createdAt), r.nom, r.telephone, r.event, r.message].map(cell).join(',')));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'inscriptions-dunamis.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+</script>
+</body>
+</html>

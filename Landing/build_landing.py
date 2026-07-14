@@ -2,19 +2,30 @@
 """Génère la landing page immersive Dunamis HolyDays 2026 (Voyage Chromatique).
 Auto-contenu : le logo est embarqué en data URI -> un seul index.html portable
 (fonctionne sur disque ET comme artifact Open Design unique)."""
-import base64, os
+import base64, json, os
 
 ROOT = "/Users/macbookair/Dunamis HolyDays 2026/Landing"
-DIST = os.path.join(ROOT, "dist")          # répertoire déployé sur Cloudflare Pages
+DIST = os.path.join(ROOT, "dist")          # répertoire déployé sur Firebase Hosting
 
 # ---- Config de mise en prod (à ajuster avant le déploiement) -----------------
 # URL publique finale (sert aux balises Open Graph : og:url / og:image en absolu).
-SITE_URL = os.environ.get("SITE_URL", "https://dunamis-holydays.pages.dev").rstrip("/")
-# Clé publique Turnstile. Défaut = clé de TEST Cloudflare (passe toujours) pour le
-# dev local ; remplacer par la vraie clé de site avant la prod (voir DEPLOY.md).
-TURNSTILE_SITE_KEY = os.environ.get("TURNSTILE_SITE_KEY", "1x00000000000000000000AA")
-# Token Cloudflare Web Analytics (facultatif). Laisser vide pour désactiver.
-CF_ANALYTICS_TOKEN = os.environ.get("CF_ANALYTICS_TOKEN", "")
+SITE_URL = os.environ.get("SITE_URL", "https://dunamis-holydays.web.app").rstrip("/")
+
+# Config Firebase (projet dunamis-holydays) — publique, injectée dans la page.
+FIREBASE_CONFIG = {
+    "apiKey": "AIzaSyCi1Jszo9KCyh0-sbvdbbawfindH_rmBO0",
+    "authDomain": "dunamis-holydays.firebaseapp.com",
+    "projectId": "dunamis-holydays",
+    "storageBucket": "dunamis-holydays.firebasestorage.app",
+    "messagingSenderId": "834007983439",
+    "appId": "1:834007983439:web:0e4722554f9c3fbb5b113a",
+    "measurementId": "G-E6G98QQNQC",
+}
+FIREBASE_SDK = "12.0.0"                     # version du SDK Web (CDN gstatic)
+# Clé de site reCAPTCHA v3 pour App Check (anti-spam). Vide = App Check désactivé
+# (le formulaire fonctionne quand même). Voir DEPLOY.md pour l'activer.
+APPCHECK_SITE_KEY = os.environ.get("APPCHECK_SITE_KEY", "")
+
 # Réseaux sociaux + contact (remplacer '#'/valeurs par les vrais liens).
 SOCIALS = {
     "Instagram": "#",
@@ -51,7 +62,6 @@ HTML = r'''<!doctype html>
 <meta name="twitter:description" content="4 rendez-vous en août à Dakar. Un été de puissance ✝️">
 <meta name="twitter:image" content="__SITE__/og.png">
 <meta name="theme-color" content="#0C2C7C">
-__ANALYTICS__
 <style>
 __FONTS__
 :root{
@@ -406,7 +416,6 @@ __WORLDS__
         <textarea id="f-msg" name="message" maxlength="500" placeholder="Combien de personnes, une question…"></textarea>
         <label class="consent"><input id="f-consent" type="checkbox" required>
           <span>J'accepte d'être recontacté(e) par l'Église Vases d'Honneur au sujet de cet événement. Mes coordonnées ne servent qu'à l'organisation.</span></label>
-        <div class="cf-turnstile" data-sitekey="__TURNSTILE__" data-theme="dark" data-size="flexible"></div>
         <div class="msg" id="reg-msg"></div>
         <div class="actions">
           <button type="button" class="btn ghost" id="reg-cancel">Annuler</button>
@@ -425,7 +434,6 @@ __WORLDS__
     </div>
   </div>
 </div>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 <script>
 const THEMES={
@@ -520,11 +528,11 @@ document.querySelectorAll('[data-cal]').forEach(b=>{const d=b.dataset.cal.split(
   b.onclick=()=>addCal(d[0],d[1],+d[2]);});
 
 /* ---------- registration modal ---------- */
-const reg=document.getElementById('reg'),regForm=document.getElementById('reg-form'),
-  regMsg=document.getElementById('reg-msg'),regSubmit=document.getElementById('reg-submit');
+const reg=document.getElementById('reg');
 let lastFocus=null;
 function openReg(ev){lastFocus=document.activeElement;
-  reg.classList.remove('sent');regMsg.className='msg';regMsg.textContent='';
+  reg.classList.remove('sent');
+  const m=document.getElementById('reg-msg');m.className='msg';m.textContent='';
   if(ev){const sel=document.getElementById('f-event');
     if([...sel.options].some(o=>o.value===ev))sel.value=ev;}
   reg.classList.add('open');document.body.style.overflow='hidden';
@@ -538,31 +546,7 @@ document.getElementById('reg-done').onclick=closeReg;
 reg.addEventListener('click',e=>{if(e.target===reg)closeReg();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&reg.classList.contains('open'))closeReg();});
 
-regForm.addEventListener('submit',async e=>{
-  e.preventDefault();regMsg.className='msg';
-  const nom=document.getElementById('f-nom').value.trim();
-  const tel=document.getElementById('f-tel').value.trim();
-  const event=document.getElementById('f-event').value;
-  const message=document.getElementById('f-msg').value.trim();
-  const consent=document.getElementById('f-consent').checked;
-  const digits=(tel.match(/\d/g)||[]).length;
-  if(nom.length<2){regMsg.className='msg err';regMsg.textContent='Merci d\\'indiquer ton nom.';return;}
-  if(digits<7){regMsg.className='msg err';regMsg.textContent='Numéro de téléphone invalide.';return;}
-  if(!event){regMsg.className='msg err';regMsg.textContent='Choisis un événement.';return;}
-  if(!consent){regMsg.className='msg err';regMsg.textContent='Merci d\\'accepter d\\'être recontacté(e).';return;}
-  const tk=(reg.querySelector('[name="cf-turnstile-response"]')||{}).value||'';
-  regSubmit.disabled=true;regSubmit.textContent='Envoi…';
-  try{
-    const r=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({nom,telephone:tel,event,message,'cf-turnstile-response':tk})});
-    const data=await r.json().catch(()=>({}));
-    if(r.ok&&data.ok){reg.classList.add('sent');}
-    else{regMsg.className='msg err';
-      regMsg.textContent=data.error||'Envoi impossible. Réessaie dans un instant.';
-      if(window.turnstile)try{turnstile.reset();}catch(e){}}
-  }catch(err){regMsg.className='msg err';regMsg.textContent='Réseau indisponible. Vérifie ta connexion.';}
-  finally{regSubmit.disabled=false;regSubmit.textContent='Envoyer';}
-});
+// La soumission du formulaire est gérée par le module Firebase (voir plus bas).
 
 /* confetti + sun parallax (canvas) */
 const cv=document.getElementById('fx'),ctx=cv.getContext('2d');let W,H,parts=[];
@@ -606,6 +590,7 @@ if(qs.get('goto')){const el=document.getElementById(qs.get('goto'));
     const t=THEMES[el.dataset.theme];if(t)bg.style.background=t;
     addEventListener('load',()=>el.scrollIntoView({behavior:'auto'}));}}
 </script>
+__FIREBASE__
 </body>
 </html>'''
 
@@ -682,20 +667,83 @@ socials_html = "".join(
     f'<a href="#" aria-label="{name}">{name}</a>' for name in SOCIALS
 )
 
-# Snippet Cloudflare Web Analytics (uniquement si un token est fourni)
-analytics_html = (
-    '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
-    f'data-cf-beacon=\'{{"token": "{CF_ANALYTICS_TOKEN}"}}\'></script>'
-    if CF_ANALYTICS_TOKEN else ""
-)
+# Module Firebase : init + écriture de l'inscription dans Firestore (+ App Check
+# et Analytics optionnels). SDK Web modulaire chargé depuis le CDN gstatic.
+FIREBASE_MODULE = r'''<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/__VER__/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/__VER__/firebase-firestore.js";
+
+const CFG = __CFG__;
+const APPCHECK_KEY = "__APPCHECK__";
+const app = initializeApp(CFG);
+
+// App Check (anti-spam) — activé seulement si une clé reCAPTCHA v3 est fournie.
+if (APPCHECK_KEY) {
+  try {
+    const { initializeAppCheck, ReCaptchaV3Provider } =
+      await import("https://www.gstatic.com/firebasejs/__VER__/firebase-app-check.js");
+    initializeAppCheck(app, { provider: new ReCaptchaV3Provider(APPCHECK_KEY), isTokenAutoRefreshEnabled: true });
+  } catch (e) { console.warn("App Check non initialisé", e); }
+}
+// Analytics (facultatif).
+try {
+  if (CFG.measurementId) {
+    const { getAnalytics } = await import("https://www.gstatic.com/firebasejs/__VER__/firebase-analytics.js");
+    getAnalytics(app);
+  }
+} catch (e) {}
+
+const db = getFirestore(app);
+const EVENTS = ['Soirée de Wow','Fit & Faith','ResHo Konnexion','BBQ Géant','Tous les événements','Je ne sais pas encore'];
+const form = document.getElementById('reg-form');
+const msg = document.getElementById('reg-msg');
+const submitBtn = document.getElementById('reg-submit');
+const regEl = document.getElementById('reg');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  msg.className = 'msg';
+  const nom = document.getElementById('f-nom').value.trim();
+  const telephone = document.getElementById('f-tel').value.trim();
+  const event = document.getElementById('f-event').value;
+  const message = document.getElementById('f-msg').value.trim();
+  const consent = document.getElementById('f-consent').checked;
+  const digits = (telephone.match(/\d/g) || []).length;
+  const fail = (t) => { msg.className = 'msg err'; msg.textContent = t; };
+  if (nom.length < 2) return fail("Merci d'indiquer ton nom.");
+  if (digits < 7) return fail("Numéro de téléphone invalide.");
+  if (!EVENTS.includes(event)) return fail("Choisis un événement.");
+  if (!consent) return fail("Merci d'accepter d'être recontacté(e).");
+  submitBtn.disabled = true; submitBtn.textContent = 'Envoi…';
+  try {
+    await addDoc(collection(db, 'registrations'), {
+      nom: nom.slice(0, 80),
+      telephone: telephone.slice(0, 30),
+      event,
+      message: message.slice(0, 500),
+      consent: true,
+      createdAt: serverTimestamp()
+    });
+    regEl.classList.add('sent');
+  } catch (err) {
+    console.error(err);
+    fail("Envoi impossible. Réessaie dans un instant.");
+  } finally {
+    submitBtn.disabled = false; submitBtn.textContent = 'Envoyer';
+  }
+});
+</script>'''
+firebase_module = (FIREBASE_MODULE
+                   .replace("__VER__", FIREBASE_SDK)
+                   .replace("__CFG__", json.dumps(FIREBASE_CONFIG))
+                   .replace("__APPCHECK__", APPCHECK_SITE_KEY))
 
 out = (HTML
        .replace("__WORLDS__", worlds)
        .replace("__FONTS__", FONTS)
        .replace("__LOGO__", LOGO)
        .replace("__SITE__", SITE_URL)
-       .replace("__ANALYTICS__", analytics_html)
-       .replace("__TURNSTILE__", TURNSTILE_SITE_KEY)
+       .replace("__FIREBASE__", firebase_module)
        .replace("__SOCIALS__", socials_html)
        .replace("__CONTACT__", CONTACT_LINE))
 
@@ -710,7 +758,7 @@ document.querySelectorAll('[data-mini]').forEach(el=>{
 </script>'''
 out = out.replace("</body>", mini + "\n</body>")
 
-# index.html à la racine (import Open Design) + dans dist/ (déploiement Pages)
+# index.html à la racine (import Open Design) + dans dist/ (Firebase Hosting)
 os.makedirs(DIST, exist_ok=True)
 for target in (os.path.join(ROOT, "index.html"), os.path.join(DIST, "index.html")):
     with open(target, "w") as f:

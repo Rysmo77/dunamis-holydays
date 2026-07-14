@@ -1,89 +1,85 @@
-# Déploiement — Landing Dunamis HolyDays 2026 (Cloudflare Pages)
+# Déploiement — Landing Dunamis HolyDays 2026 (Firebase)
 
-Site statique auto-contenu + formulaire d'inscription (Pages Functions + D1 + Turnstile).
+Site statique (**Firebase Hosting**) + formulaire d'inscription qui écrit dans
+**Firestore** (collection `registrations`), règles de sécurité, page admin.
 
 ## Structure
 ```
+racine du repo/
+  firebase.json          # Hosting (public=Landing/dist) + Firestore rules
+  .firebaserc            # projet par défaut : dunamis-holydays
+  firestore.rules        # règles (create public validé, read admin)
+  firestore.indexes.json
 Landing/
-  build_landing.py     # génère index.html (racine + dist/)
-  make_og.py           # génère dist/og.png (aperçu de partage)
-  schema.sql           # schéma de la base D1
-  wrangler.toml        # config Pages + binding D1 (pages_build_output_dir = dist)
-  .dev.vars.example    # secrets locaux (à copier en .dev.vars)
-  functions/           # Pages Functions (convention wrangler.toml : à la racine)
-    api/register.js    # POST inscription
-    admin/index.js     # GET /admin (liste + CSV)
-  dist/                # ← sortie statique déployée
-    index.html
+  build_landing.py       # génère index.html (+ module Firebase intégré)
+  make_og.py             # génère dist/og.png (aperçu de partage)
+  dist/                  # ← déployé par Firebase Hosting
+    index.html           # landing + formulaire → Firestore
+    admin.html           # /admin : Google sign-in + liste + export CSV
     og.png
-    _headers
 ```
 
-## 0. Prérequis
+## 0. Prérequis (une fois)
 ```bash
-cd "Landing"
-npx wrangler login          # connexion au compte Cloudflare
+npx -y firebase-tools@latest login
 ```
+Le projet `dunamis-holydays` existe déjà (config dans `build_landing.py`).
 
-## 1. Base de données D1
+## 1. Générer les fichiers
 ```bash
-npx wrangler d1 create dunamis-inscriptions
-# → copier database_id dans wrangler.toml
-npx wrangler d1 execute dunamis-inscriptions --remote --file=schema.sql
+cd Landing
+python3 build_landing.py       # index.html (racine + dist/)
+python3 make_og.py             # dist/og.png
 ```
+Réseaux sociaux / contact : constantes `SOCIALS` / `CONTACT_LINE` en tête de
+`build_landing.py`. Anti-spam (facultatif) : voir §4.
 
-## 2. Turnstile (anti-spam)
-Dashboard Cloudflare → Turnstile → Add site (domaine du site).
-- **Site key** (publique) → dans `build_landing.py` :
-  `TURNSTILE_SITE_KEY=…  python3 build_landing.py` (ou éditer la constante).
-- **Secret key** → secret Pages (étape 4).
-
-## 3. Générer les fichiers
+## 2. Déployer les règles Firestore
 ```bash
-SITE_URL="https://<ton-domaine>" \
-TURNSTILE_SITE_KEY="0x…" \
-CF_ANALYTICS_TOKEN="" \
-python3 build_landing.py
-python3 make_og.py
+# depuis la racine du repo
+npx -y firebase-tools@latest deploy --only firestore:rules
 ```
-(Les liens réseaux sociaux et le contact se règlent via les constantes `SOCIALS` /
-`CONTACT_LINE` en haut de `build_landing.py`.)
 
-## 4. Secrets de production
+## 3. Déployer le site
 ```bash
-npx wrangler pages secret put TURNSTILE_SECRET   # secret Turnstile
-npx wrangler pages secret put ADMIN_TOKEN        # longue chaîne aléatoire pour /admin
+npx -y firebase-tools@latest deploy --only hosting
 ```
+URL : https://dunamis-holydays.web.app (et .firebaseapp.com).
+Domaine custom : Console Firebase → Hosting → Ajouter un domaine.
 
-## 5. Déployer
-```bash
-npx wrangler pages deploy   # lit wrangler.toml (dist + functions/)
-```
-Puis, dans le dashboard Pages → Settings :
-- **Functions → D1 bindings** : `DB` → `dunamis-inscriptions`.
-- **Custom domains** : brancher le domaine souhaité (sinon URL `*.pages.dev`).
+## 4. Autoriser l'admin + activer l'anti-spam
+- **Admin** : la page `/admin` lit Firestore via **connexion Google**. Active le
+  fournisseur Google dans Console → Authentication → Sign-in method. Seul l'email
+  autorisé peut lire (défini dans `firestore.rules` → `isAdmin()`, actuellement
+  `max.eyoum@eyone.net`). Pour changer/ajouter un admin, éditer cette fonction et
+  redéployer les règles (§2).
+- **App Check (anti-spam, recommandé)** : Console → App Check → enregistrer l'app
+  web avec **reCAPTCHA v3**, récupérer la *clé de site*, puis régénérer avec :
+  ```bash
+  APPCHECK_SITE_KEY="6Lc…" python3 build_landing.py && \
+    npx -y firebase-tools@latest deploy --only hosting
+  ```
+  Enfin, dans App Check, passer Firestore en *Enforced*. Sans clé, le formulaire
+  fonctionne mais sans protection anti-robot.
 
-## 6. Consulter les inscrits
-`https://<domaine>/admin?token=<ADMIN_TOKEN>` → liste + bouton export CSV.
+## 5. Consulter les inscrits
+`https://dunamis-holydays.web.app/admin` → se connecter avec le compte Google
+autorisé → liste + compteurs par événement + **export CSV**.
+(Alternative : Console Firebase → Firestore → collection `registrations`.)
 
 ---
 
-## Développement local
-`wrangler pages dev` ne lit pas le binding D1 du `wrangler.toml` : on le passe en
-CLI avec le **database_id** (même clé que le schéma), pour que la table soit visible.
+## Développement / test local
 ```bash
-cp .dev.vars.example .dev.vars          # secrets de test
-DBID=$(grep database_id wrangler.toml | cut -d'"' -f2)
-npx wrangler d1 execute dunamis-inscriptions --local --file=schema.sql
-npx wrangler pages dev --d1 DB=$DBID    # dist + functions/ + D1 local
-```
-La **clé de test** Turnstile (déjà par défaut) valide toujours. Soumets le formulaire,
-puis vérifie :
-```bash
-npx wrangler d1 execute dunamis-inscriptions --local \
-  --command "SELECT * FROM registrations"
-```
-Et ouvre `http://localhost:8788/admin?token=change-moi-en-local`.
+export JAVA_HOME="/opt/homebrew/opt/openjdk@21"    # émulateur Firestore = JDK 21+
+export PATH="$JAVA_HOME/bin:$PATH"
 
-> En **production**, le binding D1 est bien pris en compte : soit via `wrangler.toml`
-> (`wrangler pages deploy`), soit dans le dashboard Pages → Settings → Functions → D1.
+# Servir le site (émulateur Hosting, port 5055 configuré dans firebase.json)
+npx -y firebase-tools@latest emulators:start --only hosting
+# → http://localhost:5055  et  http://localhost:5055/admin
+
+# Valider la syntaxe des règles
+npx -y firebase-tools@latest deploy --only firestore:rules --dry-run
+```
+> Note macOS : le port 5000 par défaut est capté par l'AirPlay Receiver ; on
+> utilise 5055 (voir bloc `emulators` de `firebase.json`).

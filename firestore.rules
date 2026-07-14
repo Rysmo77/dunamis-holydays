@@ -1,0 +1,67 @@
+rules_version = '2';
+
+// ===============================================================
+// Dunamis HolyDays 2026 — règles Firestore (PROTOTYPE à relire)
+// ===============================================================
+//
+// Modèle de données supposé :
+//
+// Collection: registrations   (inscriptions publiques au formulaire)
+// Document ID: auto
+// Champs :
+//   - nom:        string  (requis, 2..80)
+//   - telephone:  string  (requis, 7..30)
+//   - event:      string  (requis, valeur dans la liste blanche)
+//   - message:    string  (requis, 0..500 — peut être vide)
+//   - consent:    bool    (requis, doit valoir true)
+//   - createdAt:  timestamp (requis, == request.time via serverTimestamp())
+//
+// Accès :
+//   - create : PUBLIC (formulaire sans connexion) si les données sont valides.
+//   - read   : réservé à l'admin (email authentifié == ADMIN).
+//   - update/delete : interdits côté client (l'admin passe par la console).
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- Helpers ----
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'max.eyoum@eyone.net';
+    }
+    function validString(field, minLen, maxLen) {
+      return request.resource.data[field] is string
+        && request.resource.data[field].size() >= minLen
+        && request.resource.data[field].size() <= maxLen;
+    }
+    function isValidRegistration() {
+      let allowedEvents = [
+        'Soirée de Wow', 'Fit & Faith', 'ResHo Konnexion', 'BBQ Géant',
+        'Tous les événements', 'Je ne sais pas encore'
+      ];
+      return request.resource.data.keys().hasOnly(
+               ['nom', 'telephone', 'event', 'message', 'consent', 'createdAt'])
+        && request.resource.data.keys().hasAll(
+               ['nom', 'telephone', 'event', 'message', 'consent', 'createdAt'])
+        && validString('nom', 2, 80)
+        && validString('telephone', 7, 30)
+        && request.resource.data.event in allowedEvents
+        && validString('message', 0, 500)
+        && request.resource.data.consent == true
+        && request.resource.data.createdAt == request.time;
+    }
+
+    match /registrations/{id} {
+      allow create: if isValidRegistration();
+      allow read:   if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Tout le reste est refusé par défaut.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

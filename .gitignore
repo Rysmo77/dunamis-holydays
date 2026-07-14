@@ -1,11 +1,15 @@
 # Dépendances & artefacts d'outillage
 node_modules/
-.wrangler/
 *.log
 
-# Secrets locaux (ne jamais committer)
-.dev.vars
-Landing/.dev.vars
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
 
 # macOS
 .DS_Store
+
+# Cloudflare local (résiduel)
+.wrangler/

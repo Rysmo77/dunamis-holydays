@@ -1,8 +1,0 @@
-# Copie ce fichier en .dev.vars pour le développement local (wrangler pages dev).
-# NE PAS committer .dev.vars (déjà ignoré par .gitignore).
-
-# Secret Turnstile. Clé de TEST Cloudflare qui valide toujours (paire de la site key 1x…AA) :
-TURNSTILE_SECRET=1x0000000000000000000000000000000AA
-
-# Token d'accès à la page /admin (mets une longue chaîne aléatoire) :
-ADMIN_TOKEN=change-moi-en-local
