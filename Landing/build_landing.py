@@ -116,7 +116,7 @@ h1,h2{font-family:var(--fh);font-weight:900;line-height:.98;letter-spacing:-.02e
 #pre{position:fixed;inset:0;z-index:100;background:var(--navy-deep);display:flex;
   flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity .8s,visibility .8s}
 #pre.done{opacity:0;visibility:hidden}
-#pre .logoimg{width:min(60vw,320px);aspect-ratio:820/778;animation:floaty 3s ease-in-out infinite}
+#pre .logoimg{width:min(60vw,320px);aspect-ratio:1063/1009;animation:floaty 3s ease-in-out infinite}
 #pre .load{width:180px;height:4px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden}
 #pre .load i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--rose));
   animation:fill 1.8s ease forwards}
@@ -126,7 +126,7 @@ h1,h2{font-family:var(--fh);font-weight:900;line-height:.98;letter-spacing:-.02e
 
 /* ---------- hero ---------- */
 #hero{align-items:center;text-align:center}
-#hero .logo{width:min(78vw,560px);aspect-ratio:820/778;filter:drop-shadow(0 20px 50px rgba(0,0,0,.45));
+#hero .logo{width:min(78vw,560px);aspect-ratio:1063/1009;filter:drop-shadow(0 20px 50px rgba(0,0,0,.45));
   animation:floaty 6s ease-in-out infinite}
 #hero .sun{position:absolute;top:8%;left:50%;transform:translateX(-50%);width:min(90vw,720px);
   height:min(90vw,720px);border-radius:50%;z-index:-1;
@@ -214,7 +214,7 @@ h1,h2{font-family:var(--fh);font-weight:900;line-height:.98;letter-spacing:-.02e
 
 /* ---------- footer ---------- */
 footer{text-align:center;padding:70px 20px 46px;background:rgba(0,0,0,.28)}
-footer .logoimg{width:190px;aspect-ratio:820/778;margin:0 auto 20px}
+footer .logoimg{width:190px;aspect-ratio:1063/1009;margin:0 auto 20px}
 footer .bless{font-family:var(--fs);font-size:34px;color:var(--gold);margin-bottom:14px}
 footer .soc{display:flex;gap:20px;justify-content:center;margin:20px 0;opacity:.85}
 footer .soc a{font-size:13px;letter-spacing:.06em;text-transform:uppercase}

@@ -3,14 +3,15 @@ compatibility_date = "2025-01-01"
 pages_build_output_dir = "dist"
 
 # Base D1 des inscriptions.
-# Créer la base puis coller l'ID renvoyé dans database_id :
+# L'ID ci-dessous est un placeholder (OK pour le dev local). Pour la PROD :
 #   npx wrangler d1 create dunamis-inscriptions
+# puis remplacer database_id par l'ID renvoyé.
 [[d1_databases]]
 binding = "DB"
 database_name = "dunamis-inscriptions"
-database_id = "REMPLACER_APRES_wrangler_d1_create"
+database_id = "825d2cbc-a57f-47bf-b79a-9f1e0f5d5e55"
 
 # Secrets (NE PAS mettre ici) — définis via :
 #   npx wrangler pages secret put TURNSTILE_SECRET
 #   npx wrangler pages secret put ADMIN_TOKEN
-# En local, mets-les dans dist/.dev.vars (voir dist/.dev.vars.example).
+# En local, mets-les dans .dev.vars (voir .dev.vars.example).

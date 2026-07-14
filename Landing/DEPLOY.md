@@ -8,15 +8,15 @@ Landing/
   build_landing.py     # génère index.html (racine + dist/)
   make_og.py           # génère dist/og.png (aperçu de partage)
   schema.sql           # schéma de la base D1
-  wrangler.toml        # config Pages + binding D1
+  wrangler.toml        # config Pages + binding D1 (pages_build_output_dir = dist)
   .dev.vars.example    # secrets locaux (à copier en .dev.vars)
-  dist/                # ← répertoire déployé
+  functions/           # Pages Functions (convention wrangler.toml : à la racine)
+    api/register.js    # POST inscription
+    admin/index.js     # GET /admin (liste + CSV)
+  dist/                # ← sortie statique déployée
     index.html
     og.png
     _headers
-    functions/
-      api/register.js  # POST inscription
-      admin/index.js   # GET /admin (liste + CSV)
 ```
 
 ## 0. Prérequis
@@ -57,7 +57,7 @@ npx wrangler pages secret put ADMIN_TOKEN        # longue chaîne aléatoire pou
 
 ## 5. Déployer
 ```bash
-npx wrangler pages deploy dist --project-name dunamis-holydays
+npx wrangler pages deploy   # lit wrangler.toml (dist + functions/)
 ```
 Puis, dans le dashboard Pages → Settings :
 - **Functions → D1 bindings** : `DB` → `dunamis-inscriptions`.
@@ -69,10 +69,13 @@ Puis, dans le dashboard Pages → Settings :
 ---
 
 ## Développement local
+`wrangler pages dev` ne lit pas le binding D1 du `wrangler.toml` : on le passe en
+CLI avec le **database_id** (même clé que le schéma), pour que la table soit visible.
 ```bash
 cp .dev.vars.example .dev.vars          # secrets de test
+DBID=$(grep database_id wrangler.toml | cut -d'"' -f2)
 npx wrangler d1 execute dunamis-inscriptions --local --file=schema.sql
-npx wrangler pages dev dist --d1 DB=dunamis-inscriptions
+npx wrangler pages dev --d1 DB=$DBID    # dist + functions/ + D1 local
 ```
 La **clé de test** Turnstile (déjà par défaut) valide toujours. Soumets le formulaire,
 puis vérifie :
@@ -81,3 +84,6 @@ npx wrangler d1 execute dunamis-inscriptions --local \
   --command "SELECT * FROM registrations"
 ```
 Et ouvre `http://localhost:8788/admin?token=change-moi-en-local`.
+
+> En **production**, le binding D1 est bien pris en compte : soit via `wrangler.toml`
+> (`wrangler pages deploy`), soit dans le dashboard Pages → Settings → Functions → D1.
