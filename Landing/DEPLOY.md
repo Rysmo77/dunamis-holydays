@@ -53,14 +53,29 @@ Domaine custom : Console Firebase → Hosting → Ajouter un domaine.
   autorisés peuvent lire (définis dans `firestore.rules` → `isAdmin()`, actuellement
   `rys.digi@gmail.com` et `ametchi.ntifafa@gmail.com`). Pour changer/ajouter un admin,
   éditer cette fonction et redéployer les règles (§2).
-- **App Check (anti-spam, recommandé)** : Console → App Check → enregistrer l'app
-  web avec **reCAPTCHA v3**, récupérer la *clé de site*, puis régénérer avec :
-  ```bash
-  APPCHECK_SITE_KEY="6Lc…" python3 build_landing.py && \
-    npx -y firebase-tools@latest deploy --only hosting
-  ```
-  Enfin, dans App Check, passer Firestore en *Enforced*. Sans clé, le formulaire
-  fonctionne mais sans protection anti-robot.
+- **App Check (anti-spam, recommandé)** — le `create` est public : App Check est la
+  seule vraie parade au spam. **L'ordre compte** : déployer la clé AVANT d'activer
+  l'enforcement, sinon le site et l'admin cessent d'écrire/lire d'un coup.
+
+  1. Console → **App Check** → enregistrer l'app Web avec **reCAPTCHA v3** → copier
+     la **clé de site** (publique, commence par `6L…`).
+  2. Coller cette clé aux **DEUX** endroits (le site et l'admin tapent la même base,
+     et l'enforcement s'applique aussi aux lectures de `/admin`) :
+     - `Landing/build_landing.py` → `APPCHECK_SITE_KEY`
+     - `Landing/dist/admin.html` → `APPCHECK_SITE_KEY`
+  3. Régénérer + déployer :
+     ```bash
+     cd Landing && python3 build_landing.py && cd ..
+     npx -y firebase-tools@latest deploy --only hosting
+     ```
+  4. **Vérifier d'abord** : faire une inscription de test + ouvrir `/admin`. Dans la
+     Console → App Check → Firestore, les requêtes doivent apparaître comme
+     *vérifiées*.
+  5. Seulement ensuite : passer Firestore en **Enforced**.
+
+  Sans clé, le formulaire fonctionne mais sans protection anti-robot.
+  > Rollback : repasser Firestore en *Unenforced* dans la Console — effet immédiat,
+  > sans redéploiement.
 
 ## 5. Consulter les inscrits
 `https://dunamis-holydays.web.app/admin` → se connecter avec le compte Google

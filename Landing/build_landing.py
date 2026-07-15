@@ -22,9 +22,15 @@ FIREBASE_CONFIG = {
     "measurementId": "G-E6G98QQNQC",
 }
 FIREBASE_SDK = "12.0.0"                     # version du SDK Web (CDN gstatic)
-# Clé de site reCAPTCHA v3 pour App Check (anti-spam). Vide = App Check désactivé
-# (le formulaire fonctionne quand même). Voir DEPLOY.md pour l'activer.
-APPCHECK_SITE_KEY = os.environ.get("APPCHECK_SITE_KEY", "")
+# Clé de site reCAPTCHA v3 pour App Check (anti-spam). Publique : elle finit dans la
+# page, donc on la code en dur — si elle ne venait que d'une variable d'env, un build
+# lancé sans elle retirerait App Check de la page alors que l'enforcement resterait
+# actif côté Firestore, et le formulaire cesserait d'enregistrer sans prévenir.
+# Doit rester identique à APPCHECK_SITE_KEY dans dist/admin.html. Vide = désactivé.
+APPCHECK_SITE_KEY = os.environ.get(
+    "APPCHECK_SITE_KEY",
+    "",   # ← coller ici la clé de site reCAPTCHA v3 (voir DEPLOY.md §4)
+)
 
 # Réseaux sociaux + contact (remplacer '#'/valeurs par les vrais liens).
 CHURCH_URL = "https://vasesdhonneursenegal.com"
