@@ -49,10 +49,10 @@ Domaine custom : Console Firebase → Hosting → Ajouter un domaine.
 
 ## 4. Autoriser l'admin + activer l'anti-spam
 - **Admin** : la page `/admin` lit Firestore via **connexion Google**. Active le
-  fournisseur Google dans Console → Authentication → Sign-in method. Seul l'email
-  autorisé peut lire (défini dans `firestore.rules` → `isAdmin()`, actuellement
-  `max.eyoum@eyone.net`). Pour changer/ajouter un admin, éditer cette fonction et
-  redéployer les règles (§2).
+  fournisseur Google dans Console → Authentication → Sign-in method. Seuls les emails
+  autorisés peuvent lire (définis dans `firestore.rules` → `isAdmin()`, actuellement
+  `rys.digi@gmail.com` et `ametchi.ntifafa@gmail.com`). Pour changer/ajouter un admin,
+  éditer cette fonction et redéployer les règles (§2).
 - **App Check (anti-spam, recommandé)** : Console → App Check → enregistrer l'app
   web avec **reCAPTCHA v3**, récupérer la *clé de site*, puis régénérer avec :
   ```bash

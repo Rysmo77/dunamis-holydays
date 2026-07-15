@@ -11,7 +11,7 @@ rules_version = '2';
 // Champs :
 //   - nom:           string  (requis, 2..80) — le contact référent
 //   - telephone:     string  (requis, 7..30)
-//   - event:         string  (requis, valeur dans la liste blanche)
+//   - events:        list    (requis, 1..4 activités de la liste blanche, sans doublon)
 //   - message:       string  (requis, 0..500 — peut être vide)
 //   - accompagnants: list    (requis, 0..12 noms — [] si la personne vient seule)
 //   - consent:       bool    (requis, doit valoir true)
@@ -19,6 +19,15 @@ rules_version = '2';
 //
 // Le nombre total de participants vaut 1 + accompagnants.size() ; il est dérivé
 // à l'affichage et jamais stocké.
+//
+// HISTORIQUE — `events` (liste) remplace l'ancien `event` (chaîne unique) depuis
+// le passage au choix multiple. Les documents créés avant portent encore `event` :
+// ces règles ne valident que les créations, les anciens docs restent lisibles tels
+// quels et l'admin gère les deux formes (cf. eventsOf() dans admin.html).
+//
+// À la différence d'`accompagnants` (noms libres), `events` est validé
+// intégralement : hasOnly() borne les valeurs à la liste blanche, size() le
+// nombre, et toSet() interdit les doublons (qui gonfleraient les compteurs admin).
 //
 // LIMITE CONNUE — le langage des règles ne sait pas itérer sur une liste, donc
 // on ne peut valider ici que le type et la taille d'`accompagnants`, pas que
@@ -51,16 +60,17 @@ service cloud.firestore {
         && request.resource.data[field].size() <= maxLen;
     }
     function isValidRegistration() {
-      let allowedEvents = [
-        'Soirée de Wow', 'Fit & Faith', 'ResHo Konnexion', 'BBQ Géant',
-        'Tous les événements', 'Je ne sais pas encore'
-      ];
-      let fields = ['nom', 'telephone', 'event', 'message', 'accompagnants', 'consent', 'createdAt'];
+      let allowedEvents = ['Soirée de Wow', 'Fit & Faith', 'ResHo Konnexion', 'BBQ Géant'];
+      let fields = ['nom', 'telephone', 'events', 'message', 'accompagnants', 'consent', 'createdAt'];
       return request.resource.data.keys().hasOnly(fields)
         && request.resource.data.keys().hasAll(fields)
         && validString('nom', 2, 80)
         && validString('telephone', 7, 30)
-        && request.resource.data.event in allowedEvents
+        && request.resource.data.events is list
+        && request.resource.data.events.size() >= 1
+        && request.resource.data.events.size() <= allowedEvents.size()
+        && request.resource.data.events.hasOnly(allowedEvents)
+        && request.resource.data.events.toSet().size() == request.resource.data.events.size()
         && validString('message', 0, 500)
         && request.resource.data.accompagnants is list
         && request.resource.data.accompagnants.size() <= 12

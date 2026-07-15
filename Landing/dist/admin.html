@@ -27,6 +27,8 @@
   .err{color:#ff9bbf;margin-top:12px;font-size:14px}
   .hide{display:none}
   #wrap{overflow-x:auto}
+  .acc{opacity:.7;font-size:12.5px;margin-top:4px}
+  .nb{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -47,7 +49,7 @@
   <div class="bar" id="chips"></div>
   <div class="bar"><button class="btn" id="csv">⬇ Exporter en CSV</button></div>
   <div id="wrap"><table id="tbl"><thead><tr>
-    <th>Date</th><th>Nom</th><th>Téléphone</th><th>Événement</th><th>Message</th>
+    <th>Date</th><th>Nom</th><th>Pers.</th><th>Téléphone</th><th>Activités</th><th>Message</th>
   </tr></thead><tbody id="rows"></tbody></table></div>
   <div class="err" id="app-err"></div>
 </div>
@@ -99,6 +101,15 @@ function fmtDate(ts) {
 }
 const esc = (v) => { const d = document.createElement('div'); d.textContent = v == null ? '' : v; return d.innerHTML; };
 
+// Les inscriptions antérieures aux accompagnants n'ont pas le champ ; et les règles
+// Firestore ne savent pas valider le type des éléments d'une liste, d'où le String().
+const accOf = (r) => Array.isArray(r.accompagnants) ? r.accompagnants.map(String).filter(Boolean) : [];
+const totalOf = (r) => 1 + accOf(r).length;
+// `events` (liste) a remplacé `event` (chaîne unique) au passage au choix multiple :
+// les inscriptions antérieures portent encore l'ancien champ, on gère les deux.
+const eventsOf = (r) => Array.isArray(r.events) ? r.events.map(String).filter(Boolean)
+                      : (r.event ? [String(r.event)] : []);
+
 async function load() {
   $('app-err').textContent = '';
   try {
@@ -114,28 +125,47 @@ async function load() {
 }
 
 function render() {
-  $('count').textContent = rowsData.length + ' inscription(s)';
+  // Le nombre d'inscriptions n'est plus le nombre de participants : afficher les deux.
+  const people = rowsData.reduce((s, r) => s + totalOf(r), 0);
+  $('count').textContent = rowsData.length + ' inscription(s) · ' + people + ' personne(s)';
+  // Comptage par activité en personnes — c'est ce qui sert à dimensionner (BBQ, salle).
+  // Une inscription compte dans CHAQUE activité cochée : le total des puces dépasse
+  // donc volontairement le nombre de personnes ci-dessus (ce ne sont pas les mêmes unités).
   const by = {};
-  rowsData.forEach(r => { by[r.event] = (by[r.event] || 0) + 1; });
+  rowsData.forEach(r => eventsOf(r).forEach(e => { by[e] = (by[e] || 0) + totalOf(r); }));
   $('chips').innerHTML = Object.entries(by)
+    .sort((a, b) => b[1] - a[1])
     .map(([e, n]) => `<span class="chip">${esc(e)} · <b>${n}</b></span>`).join('');
   $('rows').innerHTML = rowsData.map(r => {
     const tel = String(r.telephone || '');
     const wa = tel.replace(/[^\d]/g, '');
+    const acc = accOf(r);
+    const accHtml = acc.length ? `<div class="acc">+ ${acc.map(esc).join('<br>+ ')}</div>` : '';
     return `<tr>
       <td>${esc(fmtDate(r.createdAt))}</td>
-      <td>${esc(r.nom)}</td>
+      <td>${esc(r.nom)}${accHtml}</td>
+      <td class="nb">${totalOf(r)}</td>
       <td><a href="https://wa.me/${wa}" target="_blank" rel="noopener">${esc(tel)}</a></td>
-      <td>${esc(r.event)}</td>
+      <td>${eventsOf(r).map(esc).join('<br>') || '—'}</td>
       <td>${esc(r.message)}</td></tr>`;
   }).join('');
 }
 
 $('csv').onclick = () => {
-  const cols = ['createdAt', 'nom', 'telephone', 'event', 'message'];
+  // Une ligne par personne (liste d'émargement / badges) : le téléphone du contact
+  // référent est répété car c'est le seul moyen de joindre ses accompagnants.
+  const cols = ['createdAt', 'nom', 'telephone', 'activites', 'message', 'role', 'contact'];
   const cell = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const lines = [cols.join(',')].concat(rowsData.map(r =>
-    [fmtDate(r.createdAt), r.nom, r.telephone, r.event, r.message].map(cell).join(',')));
+  const lines = [cols.join(',')];
+  rowsData.forEach(r => {
+    const d = fmtDate(r.createdAt);
+    const ev = eventsOf(r).join(' ; ');   // séparateur ' ; ' : la virgule casserait la colonne CSV
+    // Le message ne va que sur la ligne du contact : le dupliquer laisserait croire
+    // à autant de remarques distinctes.
+    lines.push([d, r.nom, r.telephone, ev, r.message, 'Contact', r.nom].map(cell).join(','));
+    accOf(r).forEach(n => lines.push(
+      [d, n, r.telephone, ev, '', 'Accompagnant', r.nom].map(cell).join(',')));
+  });
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
