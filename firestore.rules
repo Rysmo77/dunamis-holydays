@@ -9,12 +9,24 @@ rules_version = '2';
 // Collection: registrations   (inscriptions publiques au formulaire)
 // Document ID: auto
 // Champs :
-//   - nom:        string  (requis, 2..80)
-//   - telephone:  string  (requis, 7..30)
-//   - event:      string  (requis, valeur dans la liste blanche)
-//   - message:    string  (requis, 0..500 — peut être vide)
-//   - consent:    bool    (requis, doit valoir true)
-//   - createdAt:  timestamp (requis, == request.time via serverTimestamp())
+//   - nom:           string  (requis, 2..80) — le contact référent
+//   - telephone:     string  (requis, 7..30)
+//   - event:         string  (requis, valeur dans la liste blanche)
+//   - message:       string  (requis, 0..500 — peut être vide)
+//   - accompagnants: list    (requis, 0..12 noms — [] si la personne vient seule)
+//   - consent:       bool    (requis, doit valoir true)
+//   - createdAt:     timestamp (requis, == request.time via serverTimestamp())
+//
+// Le nombre total de participants vaut 1 + accompagnants.size() ; il est dérivé
+// à l'affichage et jamais stocké.
+//
+// LIMITE CONNUE — le langage des règles ne sait pas itérer sur une liste, donc
+// on ne peut valider ici que le type et la taille d'`accompagnants`, pas que
+// chaque élément est une chaîne de <= 80 caractères. Un client malveillant peut
+// donc y écrire n'importe quel type. Sans gravité aujourd'hui (l'admin coerce
+// via String() puis échappe avant affichage), mais c'est la raison pour laquelle
+// activer App Check (voir APPCHECK_SITE_KEY dans Landing/build_landing.py) reste
+// le vrai correctif : le `create` est public et non authentifié.
 //
 // Accès :
 //   - create : PUBLIC (formulaire sans connexion) si les données sont valides.
@@ -28,7 +40,7 @@ service cloud.firestore {
     // ---- Helpers ----
     // Emails autorisés à consulter les inscriptions (/admin).
     function isAdmin() {
-      let admins = ['rys.digi@gmail.com'];
+      let admins = ['rys.digi@gmail.com', 'ametchi.ntifafa@gmail.com'];
       return request.auth != null
         && request.auth.token.email_verified == true
         && request.auth.token.email in admins;
@@ -43,14 +55,15 @@ service cloud.firestore {
         'Soirée de Wow', 'Fit & Faith', 'ResHo Konnexion', 'BBQ Géant',
         'Tous les événements', 'Je ne sais pas encore'
       ];
-      return request.resource.data.keys().hasOnly(
-               ['nom', 'telephone', 'event', 'message', 'consent', 'createdAt'])
-        && request.resource.data.keys().hasAll(
-               ['nom', 'telephone', 'event', 'message', 'consent', 'createdAt'])
+      let fields = ['nom', 'telephone', 'event', 'message', 'accompagnants', 'consent', 'createdAt'];
+      return request.resource.data.keys().hasOnly(fields)
+        && request.resource.data.keys().hasAll(fields)
         && validString('nom', 2, 80)
         && validString('telephone', 7, 30)
         && request.resource.data.event in allowedEvents
         && validString('message', 0, 500)
+        && request.resource.data.accompagnants is list
+        && request.resource.data.accompagnants.size() <= 12
         && request.resource.data.consent == true
         && request.resource.data.createdAt == request.time;
     }
