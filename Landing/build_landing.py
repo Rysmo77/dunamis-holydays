@@ -1,8 +1,21 @@
 # -*- coding: utf-8 -*-
 """Génère la landing page immersive Dunamis HolyDays 2026 (Voyage Chromatique).
-Auto-contenu : le logo est embarqué en data URI -> un seul index.html portable
-(fonctionne sur disque ET comme artifact Open Design unique)."""
-import base64, html, json, os
+
+Les assets (logo, favicon, polices, filigranes) sont des FICHIERS servis à côté du
+HTML, pas des data URI. Historique : tout était embarqué en base64 « pour la
+portabilité », ce qui donnait un HTML de ~966 Ko (703 Ko gzip) — rien ne s'affichait
+avant le téléchargement intégral, aucun chargement parallèle, aucun cache entre
+visites. En fichiers : le HTML tombe à ~65 Ko et le reste arrive en parallèle.
+
+Open Design continue de fonctionner : il résout les fichiers voisins référencés, et
+`assets/` est à côté de `index.html` (à la racine comme dans dist/).
+
+Cache : chaque URL d'asset porte `?v=<hash8>` du contenu. Les fichiers gardent un nom
+stable sur le disque, mais l'URL change dès que le contenu change -> on peut servir
+/assets/** en `immutable` (cf. firebase.json) sans jamais servir une version périmée.
+"""
+import base64, hashlib, html, json, os, re, shutil
+from datetime import datetime, timedelta
 
 ROOT = "/Users/macbookair/Dunamis HolyDays 2026/Landing"
 DIST = os.path.join(ROOT, "dist")          # répertoire déployé sur Firebase Hosting
@@ -37,20 +50,40 @@ CHURCH_URL = "https://vasesdhonneursenegal.com"
 CONTACT_LINE = (f'Organisé par <a href="{CHURCH_URL}" target="_blank" rel="noopener" '
                 f'class="footlink">l\'Église Vases d\'Honneur Dakar</a> · Août 2026')
 
-with open(os.path.join(ROOT, "assets", "logo.png"), "rb") as f:
-    LOGO = "data:image/png;base64," + base64.b64encode(f.read()).decode()
+# ---- Assets servis en fichiers (voir le docstring pour le pourquoi) ----------
+ASSETS = os.path.join(ROOT, "assets")
+
+def asset(rel):
+    """URL relative + ?v=<hash8> du contenu. `rel` est relatif à Landing/assets/."""
+    path = os.path.join(ASSETS, rel)
+    with open(path, "rb") as f:
+        h8 = hashlib.sha256(f.read()).hexdigest()[:8]
+    return "assets/%s?v=%s" % (rel.replace(os.sep, "/"), h8)
+
+LOGO = asset("logo.png")
+# Favicon = logo recadré serré (cf. make_logo_hd.py).
+FAVICON = asset("favicon.png")
+
+# Aperçu de partage : og.png est généré par make_og.py à la racine de dist/ (URL
+# courte et stable, cf. la règle /og.png de firebase.json) — il n'est donc pas
+# versionné par asset(). On lui ajoute quand même un ?v=<hash> : WhatsApp et
+# Facebook mettent l'aperçu en cache très agressivement et, à URL inchangée,
+# continueraient d'afficher l'ancien visuel après une refonte du logo.
+def og_image_url():
+    path = os.path.join(DIST, "og.png")
+    if not os.path.exists(path):        # make_og.py pas encore lancé
+        return SITE_URL + "/og.png"
+    with open(path, "rb") as f:
+        h8 = hashlib.sha256(f.read()).hexdigest()[:8]
+    return "%s/og.png?v=%s" % (SITE_URL, h8)
+
+OG_IMAGE = og_image_url()
+OG_ALT = "Logo Dunamis HolyDays 2026 — 4 événements en août à Dakar"
 
 # Fonds « filigrane » par event (niveaux de gris, luminance centrée sur 128 =
 # neutre pour le mix-blend-mode:soft-light appliqué côté CSS). Générés par
 # make_event_bg.py — voir ce fichier pour les prompts sources.
-def _b64_jpg(path):
-    with open(path, "rb") as f:
-        return "data:image/jpeg;base64," + base64.b64encode(f.read()).decode()
-
-EVENT_BG = {
-    eid: _b64_jpg(os.path.join(ROOT, "assets", "bg_%s.jpg" % eid))
-    for eid in ("wow", "fit", "resho", "bbq")
-}
+EVENT_BG = {eid: asset("bg_%s.jpg" % eid) for eid in ("wow", "fit", "resho", "bbq")}
 
 HTML = r'''<!doctype html>
 <html lang="fr">
@@ -60,22 +93,28 @@ HTML = r'''<!doctype html>
 <title>Dunamis HolyDays 2026 — Un été de puissance</title>
 <meta name="description" content="Dunamis HolyDays 2026 : 4 rendez-vous en août à Dakar. Soirée de Wow, Fit & Faith, ResHo Konnexion, BBQ Géant. Organisé par l'Église Vases d'Honneur Dakar.">
 <link rel="canonical" href="__SITE__/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%9D%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="__FAVICON__">
+__PRELOADS__
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <!-- Open Graph / partage réseaux sociaux (WhatsApp, Facebook…) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dunamis HolyDays 2026">
 <meta property="og:title" content="Dunamis HolyDays 2026 — Un été de puissance">
 <meta property="og:description" content="4 rendez-vous en août à Dakar : Soirée de Wow, Fit & Faith, ResHo Konnexion, BBQ Géant. Église Vases d'Honneur Dakar.">
 <meta property="og:url" content="__SITE__/">
-<meta property="og:image" content="__SITE__/og.png">
+<meta property="og:image" content="__OGIMG__">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="__OGALT__">
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Dunamis HolyDays 2026 — Un été de puissance">
 <meta name="twitter:description" content="4 rendez-vous en août à Dakar. Un été de puissance ✝️">
-<meta name="twitter:image" content="__SITE__/og.png">
+<meta name="twitter:image" content="__OGIMG__">
+<meta name="twitter:image:alt" content="__OGALT__">
 <meta name="theme-color" content="#0C2C7C">
+__JSONLD__
 <style>
 __FONTS__
 :root{
@@ -113,7 +152,12 @@ a{color:inherit;text-decoration:none}
 #bg{position:fixed;inset:0;z-index:-5;
   background:radial-gradient(120% 100% at 50% 0%,#14329a 0%,var(--navy) 48%,var(--navy-deep) 100%);
   transition:background 1.1s cubic-bezier(.6,0,.2,1)}
-#aurora{position:fixed;inset:-10%;z-index:-4;pointer-events:none;filter:blur(60px) saturate(1.25);
+/* PERF : surtout ne PAS remettre de filter:blur() ici. Les orbes sont déjà des
+   radial-gradient à falloff doux (transparent 62%) : le flou n'ajoutait quasi rien
+   visuellement (vérifié par diff de pixels) mais forçait le GPU à recalculer un
+   flou gaussien plein écran à CHAQUE image, en continu, puisque les orbes sont
+   animées en boucle infinie. `saturate` seul est peu coûteux et garde les teintes. */
+#aurora{position:fixed;inset:-10%;z-index:-4;pointer-events:none;filter:saturate(1.25);
   contain:strict}
 #aurora .orb{position:absolute;border-radius:50%;mix-blend-mode:screen;opacity:.55;
   will-change:transform}
@@ -151,7 +195,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:cent
 nav.scrolled{background:rgba(7,20,55,.55);backdrop-filter:blur(12px);padding-top:10px;padding-bottom:10px}
 nav .brand{display:flex;align-items:center;gap:10px;font-family:var(--fh);font-weight:900;
   letter-spacing:.02em;font-size:15px}
-nav .brand .logoimg{width:36px;height:34px}
+nav .brand .logoimg{width:36px;height:36px}
 /* rail vertical latéral (progression + labels) */
 .dots{position:fixed;right:26px;top:50%;transform:translateY(-50%);z-index:52;
   display:flex;flex-direction:column;gap:20px;align-items:flex-end}
@@ -243,18 +287,19 @@ h1,h2{text-wrap:balance}
 #pre{position:fixed;inset:0;z-index:100;background:var(--navy-deep);display:flex;
   flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity .8s,visibility .8s}
 #pre.done{opacity:0;visibility:hidden}
-#pre .logoimg{width:min(60vw,320px);aspect-ratio:1063/1009;animation:floaty 3s ease-in-out infinite}
+#pre .logoimg{width:min(60vw,320px);aspect-ratio:1/1;animation:floaty 3s ease-in-out infinite}
 #pre .load{width:180px;height:4px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden}
+/* la barre n'a plus de durée fixe : sa largeur est pilotée par la progression
+   réelle du chargement (cf. le bloc « preloader » dans le script). */
 #pre .load i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--rose));
-  animation:fill 1.8s ease forwards}
+  transition:width .2s ease-out}
 #pre .pct{font-family:var(--fh);font-weight:900;font-size:13px;letter-spacing:.24em;opacity:.75}
 #pre .t{font-family:var(--fs);font-size:30px;color:var(--gold)}
-@keyframes fill{to{width:100%}}
 @keyframes floaty{50%{transform:translateY(-14px)}}
 
 /* ---------- hero ---------- */
 #hero{align-items:center;text-align:center}
-#hero .logo{width:min(78vw,560px);aspect-ratio:1063/1009;filter:drop-shadow(0 20px 50px rgba(0,0,0,.45));
+#hero .logo{width:min(78vw,560px);aspect-ratio:1/1;filter:drop-shadow(0 20px 50px rgba(0,0,0,.45));
   animation:floaty 6s ease-in-out infinite}
 #hero .sun{position:absolute;top:8%;left:50%;transform:translateX(-50%);width:min(90vw,720px);
   height:min(90vw,720px);border-radius:50%;z-index:-1;
@@ -401,7 +446,7 @@ h1,h2{text-wrap:balance}
 
 /* ---------- footer ---------- */
 footer{text-align:center;padding:70px 20px 46px;background:rgba(0,0,0,.28)}
-footer .logoimg{width:190px;aspect-ratio:1063/1009;margin:0 auto 20px}
+footer .logoimg{width:190px;aspect-ratio:1/1;margin:0 auto 20px}
 footer .bless{font-family:var(--fs);font-size:34px;color:var(--gold);margin-bottom:14px}
 footer small{opacity:.6;font-size:12px}
 footer .footlink{color:inherit;text-decoration:underline;text-underline-offset:2px;
@@ -713,13 +758,40 @@ const qs=new URLSearchParams(location.search);
 const flat=!!qs.get('flat');const still=reduce||flat;
 if(flat)document.documentElement.classList.add('flat');
 
-/* preloader + compteur 0→100 */
-(function(){const pct=document.getElementById('pre-pct');if(!pct)return;let s=null;const dur=1650;
-  function step(t){if(s===null)s=t;const k=Math.min(1,(t-s)/dur);pct.textContent=Math.floor(k*100)+'%';
-    if(k<1)requestAnimationFrame(step);}requestAnimationFrame(step);})();
-window.addEventListener('load',()=>{ if(qs.get('nopreload'))return;
-  setTimeout(()=>document.getElementById('pre').classList.add('done'),1700); });
-if(qs.get('nopreload'))document.getElementById('pre').classList.add('done');
+/* ---------- preloader ----------
+   Avant : setTimeout(1700) déclenché APRÈS l'événement load = 1,7 s d'attente
+   purement artificielle à chaque visite. Désormais il se ferme dès que la page est
+   réellement prête (polices décodées + logo chargé), avec :
+     - un PLANCHER (évite un flash sur cache chaud),
+     - un PLAFOND (ne jamais retenir l'utilisateur si une ressource traîne).
+   La barre et le compteur suivent la progression réelle : ils montent vers 92 %
+   pendant l'attente, puis filent à 100 % une fois prêt. */
+const PRE_MIN=400, PRE_MAX=2500;
+const preEl=document.getElementById('pre');
+if(preEl && qs.get('nopreload')) preEl.classList.add('done');
+else if(preEl){
+  const t0=performance.now();
+  const pct=document.getElementById('pre-pct');
+  const bar=preEl.querySelector('.load i');
+  let preVal=0, preReady=false;
+  (function step(){
+    preVal = preReady ? Math.min(100, preVal+9) : Math.min(92, preVal+(92-preVal)*0.06+0.6);
+    if(pct) pct.textContent=Math.round(preVal)+'%';
+    if(bar) bar.style.width=preVal+'%';
+    if(preVal<100) requestAnimationFrame(step);
+  })();
+  // l'URL du logo vient de --logo : marche aussi bien en data URI qu'en fichier
+  const logoUrl=getComputedStyle(document.documentElement).getPropertyValue('--logo')
+    .trim().replace(/^url\(["']?/,'').replace(/["']?\)$/,'');
+  const logoReady=new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=logoUrl;});
+  const fontsReady=document.fonts?document.fonts.ready:Promise.resolve();
+  let closed=false;
+  const close=()=>{ if(closed) return; closed=true; preReady=true;
+    const wait=Math.max(0, PRE_MIN-(performance.now()-t0));
+    setTimeout(()=>preEl.classList.add('done'), wait+160); };  // +160 : la barre finit sa course
+  Promise.all([logoReady,fontsReady]).then(close);
+  setTimeout(close, PRE_MAX);
+}
 
 /* active-section theme morph + nav */
 const secs=[...document.querySelectorAll('[data-theme]')];
@@ -753,6 +825,19 @@ const journey=document.getElementById('journey');
 const jbarI=document.getElementById('jbar-i');
 const jchips=journey?[...journey.querySelectorAll('[data-jc]')]:[];
 let ticking=false;
+
+/* PERF : on mesurait la position des numéros avec getBoundingClientRect() à CHAQUE
+   frame -> layout synchrone forcé à chaque image (et lecture faussée, puisque le
+   rect intègre la translation qu'on venait d'appliquer : boucle de rétroaction).
+   On mesure donc la position de layout une fois, et on la recalcule au resize. */
+let parCache=[];
+function measurePars(){
+  parCache=pars.map(el=>{let t=0,n=el;while(n){t+=n.offsetTop;n=n.offsetParent;}
+    return {el,top:t,h:el.offsetHeight,f:(+el.dataset.par||.1)};});
+}
+measurePars();
+addEventListener('resize',measurePars);
+addEventListener('load',measurePars);   // les polices changent la hauteur des sections
 function onScroll(){
   const h=document.documentElement, y=h.scrollTop;
   const p=y/(h.scrollHeight-h.clientHeight);
@@ -763,10 +848,10 @@ function onScroll(){
     // parallaxe hero : logo/soleil ont déjà une animation CSS (transform+opacity
     // ont priorité sur l'inline), on se limite au fondu du repère de scroll.
     if(y<window.innerHeight*1.2&&heroCue)heroCue.style.opacity=String(Math.max(0,1-y/300));
-    // parallaxe des grands numéros d'events
+    // parallaxe des grands numéros d'events (positions en cache, zéro lecture de layout)
     const vh=window.innerHeight;
-    pars.forEach(el=>{const r=el.getBoundingClientRect();const d=(r.top+r.height/2-vh/2)/vh;
-      el.style.transform='translateY('+(d*90*(+el.dataset.par||.1)/.1*.14).toFixed(1)+'px)';});
+    parCache.forEach(p=>{const d=(p.top-y+p.h/2-vh/2)/vh;
+      p.el.style.transform='translateY('+(d*90*p.f/.1*.14).toFixed(1)+'px)';});
     // intro chromatique : progression → jauge + chips actifs
     if(journey){const jt=journey.offsetTop, jh=journey.offsetHeight-vh;
       const lp=Math.min(1,Math.max(0,(y-jt)/(jh||1)));
@@ -862,23 +947,39 @@ resize();addEventListener('resize',resize);
 function seed(n){for(let i=0;i<n;i++)parts.push({x:Math.random()*W,y:Math.random()*H,
   r:2+Math.random()*4,c:COLORS[i%COLORS.length],vy:.2+Math.random()*.6,vx:-.3+Math.random()*.6,
   a:Math.random()*Math.PI,va:-.04+Math.random()*.08,d:6+Math.random()*6});}
-if(!still){seed(70);
-  (function loop(){ctx.clearRect(0,0,W,H);const sy=scrollY*.15;
-    parts.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.a+=p.va;if(p.y>H+10){p.y=-10;p.x=Math.random()*W;}
-      ctx.save();ctx.globalAlpha=.55;ctx.translate(p.x,(p.y+sy)%(H+20));ctx.rotate(p.a);
-      ctx.fillStyle=p.c;ctx.fillRect(-p.d/2,-p.d/2,p.d,p.d*.6);ctx.restore();});
-    requestAnimationFrame(loop);})();}
+/* PERF : la boucle s'arrête quand l'onglet est masqué (elle tournait en continu)
+   et redémarre au retour. Invisible : personne ne regarde un onglet caché. */
+let fxRunning=false;
+function fxLoop(){
+  if(document.hidden){fxRunning=false;return;}
+  ctx.clearRect(0,0,W,H);const sy=scrollY*.15;
+  parts.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.a+=p.va;if(p.y>H+10){p.y=-10;p.x=Math.random()*W;}
+    ctx.save();ctx.globalAlpha=.55;ctx.translate(p.x,(p.y+sy)%(H+20));ctx.rotate(p.a);
+    ctx.fillStyle=p.c;ctx.fillRect(-p.d/2,-p.d/2,p.d,p.d*.6);ctx.restore();});
+  requestAnimationFrame(fxLoop);
+}
+function fxStart(){if(!fxRunning&&!document.hidden&&!still){fxRunning=true;requestAnimationFrame(fxLoop);}}
+if(!still){seed(70);fxStart();
+  document.addEventListener('visibilitychange',fxStart);}
 
 /* burst on CTA hover */
 function burst(x,y){for(let i=0;i<16;i++){parts.push({x,y,r:2,c:COLORS[i%COLORS.length],
   vy:-2+Math.random()*4,vx:-2+Math.random()*4,a:0,va:.1,d:5+Math.random()*5});}
   if(parts.length>160)parts.splice(0,parts.length-160);}
 
-/* spotlight ambiant qui suit le pointeur (indépendant du mode réduit) */
+/* spotlight ambiant qui suit le pointeur (indépendant du mode réduit).
+   PERF : #spot est une couche plein écran en mix-blend-mode -> chaque écriture de
+   --mx/--my la repeint entièrement. mousemove peut tirer >100 fois/s : on ne
+   répercute donc la position qu'une fois par frame. Rendu identique. */
 if(matchMedia('(hover:hover)').matches){
+  let mx=0,my=0,spotQueued=false;
   addEventListener('mousemove',e=>{
-    rootEl.style.setProperty('--mx',e.clientX+'px');
-    rootEl.style.setProperty('--my',e.clientY+'px');
+    mx=e.clientX;my=e.clientY;
+    if(spotQueued)return;
+    spotQueued=true;
+    requestAnimationFrame(()=>{spotQueued=false;
+      rootEl.style.setProperty('--mx',mx+'px');
+      rootEl.style.setProperty('--my',my+'px');});
   },{passive:true});
 }
 
@@ -1003,6 +1104,18 @@ eventpick = "".join(event_pick_html(e) for e in EVENTS)
 EVENT_NAMES = [e["name"] for e in EVENTS]
 with open(os.path.join(ROOT, "fonts.css")) as f:
     FONTS = f.read()
+# fonts.css (généré par fetch_fonts.py) référence assets/fonts/*.woff2 en relatif :
+# on y injecte le ?v=<hash> pour rendre ces URLs cachables en immutable.
+FONTS = re.sub(r"url\(assets/fonts/([^)?]+)\)",
+               lambda m: "url(%s)" % asset("fonts/" + m.group(1)), FONTS)
+
+# Le hero attend Montserrat 900 (titre) et Caveat (accroche) : on les précharge pour
+# éviter que le texte ne bascule de la police de repli à la vraie (font-display:swap).
+# Les autres graisses arrivent en parallèle sans bloquer.
+PRELOADS = "\n".join(
+    '<link rel="preload" as="font" type="font/woff2" href="%s" crossorigin>' % asset("fonts/" + f)
+    for f in ("Montserrat-900.woff2", "Caveat-700.woff2")
+) + '\n<link rel="preload" as="image" href="%s">' % LOGO
 
 # Module Firebase : init + écriture de l'inscription dans Firestore (+ App Check
 # et Analytics optionnels). SDK Web modulaire chargé depuis le CDN gstatic.
@@ -1137,11 +1250,77 @@ firebase_module = (FIREBASE_MODULE
                    .replace("__CFG__", json.dumps(FIREBASE_CONFIG))
                    .replace("__APPCHECK__", APPCHECK_SITE_KEY))
 
+# ---- Données structurées (JSON-LD) ------------------------------------------
+# Dérivées de EVENTS : les dates ne sont jamais ressaisies. Permet à Google
+# d'afficher les 4 rendez-vous en résultat enrichi « Événements ».
+# Le Sénégal est à UTC+0 toute l'année (pas d'heure d'été).
+TZ = "+00:00"
+
+# Lieu : seul le BBQ est confirmé (real=True). Pour les 3 autres la page affiche
+# « Lieu & heure à confirmer » -> on ne déclare que la ville. Inventer une salle
+# rendrait les données structurées fausses.
+# NB : ces valeurs sont aussi écrites en dur dans la copie de la page (section
+# #journey) ; si le lieu ou le tarif change, mettre les deux à jour.
+_DAKAR_ADDR = {"@type": "PostalAddress", "addressLocality": "Dakar", "addressCountry": "SN"}
+CITY_ONLY = {"@type": "Place", "name": "Dakar, Sénégal", "address": _DAKAR_ADDR}
+BBQ_VENUE = {"@type": "Place", "name": "Centre Culturel Blaise Senghor", "address": _DAKAR_ADDR}
+BBQ_PRICE = "2000"      # F CFA, cf. « Ticket 2 000 F » dans la page
+
+ORG_ID = SITE_URL + "/#organization"
+
+def _event_ld(e):
+    start = datetime.fromisoformat(e["iso"])
+    end = start + timedelta(hours=e["dur"])
+    ld = {
+        "@type": "Event",
+        "@id": "%s/#event-%s" % (SITE_URL, e["id"]),
+        "name": "%s — Dunamis HolyDays 2026" % e["name"],
+        "description": e["promise"],
+        "startDate": start.isoformat() + TZ,
+        "endDate": end.isoformat() + TZ,
+        "eventStatus": "https://schema.org/EventScheduled",
+        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+        "location": BBQ_VENUE if e["real"] else CITY_ONLY,
+        "image": OG_IMAGE,
+        "url": SITE_URL + "/",
+        "inLanguage": "fr-FR",
+        "organizer": {"@id": ORG_ID},
+    }
+    # Le tarif du BBQ est le seul annoncé. Pour les 3 autres il n'est pas encore
+    # arrêté : on n'émet ni offers ni isAccessibleForFree plutôt que de affirmer
+    # une gratuité qu'on ignore (real=False = « infos à confirmer », pas « gratuit »).
+    if e["real"]:
+        ld["isAccessibleForFree"] = False
+        ld["offers"] = {"@type": "Offer", "price": BBQ_PRICE, "priceCurrency": "XOF",
+                        "url": SITE_URL + "/", "availability": "https://schema.org/InStock"}
+    return ld
+
+JSONLD = {
+    "@context": "https://schema.org",
+    "@graph": [
+        {"@type": "Organization", "@id": ORG_ID,
+         "name": "Église Vases d'Honneur Dakar", "url": CHURCH_URL,
+         # URL versionnée : /assets/** est servi en immutable, une URL nue y
+         # resterait figée dans les caches après un changement de logo.
+         "logo": "%s/%s" % (SITE_URL, LOGO)},
+        {"@type": "WebSite", "@id": SITE_URL + "/#website", "url": SITE_URL + "/",
+         "name": "Dunamis HolyDays 2026", "inLanguage": "fr-FR",
+         "publisher": {"@id": ORG_ID}},
+    ] + [_event_ld(e) for e in EVENTS],
+}
+jsonld_tag = ('<script type="application/ld+json">%s</script>'
+              % json.dumps(JSONLD, ensure_ascii=False, separators=(",", ":")))
+
 out = (HTML
        .replace("__WORLDS__", worlds)
        .replace("__EVENTPICK__", eventpick)
        .replace("__FONTS__", FONTS)
+       .replace("__PRELOADS__", PRELOADS)
        .replace("__LOGO__", LOGO)
+       .replace("__FAVICON__", FAVICON)
+       .replace("__JSONLD__", jsonld_tag)
+       .replace("__OGIMG__", OG_IMAGE)
+       .replace("__OGALT__", OG_ALT)
        .replace("__SITE__", SITE_URL)
        .replace("__FIREBASE__", firebase_module)
        .replace("__CONTACT__", CONTACT_LINE))
@@ -1162,4 +1341,42 @@ os.makedirs(DIST, exist_ok=True)
 for target in (os.path.join(ROOT, "index.html"), os.path.join(DIST, "index.html")):
     with open(target, "w") as f:
         f.write(out)
-print("Wrote index.html ·", round(len(out)/1024), "KB · SITE_URL =", SITE_URL)
+
+# Les assets doivent être servis à côté du HTML déployé : on recopie Landing/assets/
+# dans dist/assets/ (la racine, elle, a déjà assets/ à côté de son index.html).
+# src_bg/ = sources de production des filigranes, inutiles en ligne -> exclues.
+dist_assets = os.path.join(DIST, "assets")
+if os.path.isdir(dist_assets):
+    shutil.rmtree(dist_assets)
+shutil.copytree(ASSETS, dist_assets, ignore=shutil.ignore_patterns("src_bg", "*.bak", "logo_src.png"))
+
+# robots.txt + sitemap.xml (dist/ uniquement : ils n'ont de sens qu'en ligne).
+# /admin est une console privée (liste des inscrits) : elle n'a rien à faire dans
+# l'index Google. cleanUrls sert admin.html sur /admin -> on exclut les deux.
+robots = """User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin.html
+
+Sitemap: %s/sitemap.xml
+""" % SITE_URL
+
+sitemap = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>%s/</loc>
+    <lastmod>%s</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
+""" % (SITE_URL, datetime.now().strftime("%Y-%m-%d"))
+
+for fname, body in (("robots.txt", robots), ("sitemap.xml", sitemap)):
+    with open(os.path.join(DIST, fname), "w") as f:
+        f.write(body)
+
+copied = sum(os.path.getsize(os.path.join(dp, f))
+             for dp, _, fs in os.walk(dist_assets) for f in fs)
+print("Wrote index.html ·", round(len(out) / 1024), "KB"
+      " · assets", round(copied / 1024), "KB · SITE_URL =", SITE_URL)

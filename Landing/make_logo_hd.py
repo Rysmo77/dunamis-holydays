@@ -1,67 +1,82 @@
 #!/usr/bin/env python3
-"""Detoure le master HD Dunamis HolyDays (fond blanc -> transparent) pour la Landing.
+"""Prepare les declinaisons du logo Dunamis HolyDays pour la Landing.
 
-Flood-fill depuis les 4 coins : ne retire que le blanc du fond connecte au bord,
-en preservant le contour blanc du sticker + les details blancs interieurs
-(croix, coups de pinceau) qui, eux, ne touchent pas le bord.
-Pur Pillow (aucune dependance externe).
+Source : assets/logo_src.png = master transparent HD 1024x1024 (glow blanc
+integre dans l'alpha). Aucun detourage n'est necessaire : le fond est deja
+a alpha 0.
+
+Genere :
+  assets/logo.png            logo recadre sur l'alpha (glow conserve) -> embarque en base64
+  assets/favicon.png         icone carree, recadrage serre sur le sticker (glow exclu)
+  dist/apple-touch-icon.png  icone iOS 180x180 sur fond navy (iOS ne gere pas la transparence)
+
+Pur Pillow. Lancer avant build_landing.py si le logo change.
 """
 import os
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "..", "ChatGPT Image 10 juil. 2026, 16_03_50.png")
 ASSETS = os.path.join(HERE, "assets")
-OUT = os.path.join(ASSETS, "logo.png")
-BAK = os.path.join(ASSETS, "logo_820.png.bak")
+DIST = os.path.join(HERE, "dist")
 
-SENTINEL = (255, 0, 255)   # magenta pur : absent du logo -> marqueur de fond
-THRESH = 32                # tolerance flood-fill (blanc casse / ombre douce)
-FEATHER = True             # lisse legerement le bord de l'alpha
+SRC = os.path.join(ASSETS, "logo_src.png")
+OUT_LOGO = os.path.join(ASSETS, "logo.png")
+OUT_FAVICON = os.path.join(ASSETS, "favicon.png")
+OUT_APPLE = os.path.join(DIST, "apple-touch-icon.png")
+
+NAVY = (12, 44, 124, 255)   # #0C2C7C - fond des icones opaques
+FAVICON_PX = 256            # le navigateur redimensionne ; 256 couvre 16->128
+APPLE_PX = 180
+
+# Le glow du master est un degrade doux : en RGBA il compresse tres mal
+# (1.2 Mo pour le seul logo, embarque en base64 dans index.html). Une palette
+# de 256 couleurs le ramene a ~110 Ko sans difference visible (ecart moyen
+# 2/255 sur fond clair comme sur fond sombre, aucune bande dans le glow).
+PALETTE = 256
+
+def save_png(im, path):
+    """Enregistre en PNG palettise (alpha conserve) + optimize."""
+    im.quantize(colors=PALETTE, method=Image.FASTOCTREE).save(path, optimize=True)
+    return os.path.getsize(path) / 1024
+
+def bbox_at(im, thresh):
+    """bbox des pixels dont alpha >= thresh."""
+    mask = im.getchannel("A").point(lambda v: 255 if v >= thresh else 0)
+    return mask.getbbox()
+
+def square(im):
+    """Colle im au centre d'un carre transparent (cote = max dimension)."""
+    s = max(im.size)
+    canvas = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    canvas.paste(im, ((s - im.width) // 2, (s - im.height) // 2), im)
+    return canvas
 
 def main():
-    im = Image.open(SRC).convert("RGB")
-    w, h = im.size
-    print(f"source        : {w}x{h}")
+    src = Image.open(SRC).convert("RGBA")
+    print(f"source        : {src.size[0]}x{src.size[1]}")
 
-    # copie de travail : on peint le fond en magenta depuis les 4 coins
-    work = im.copy()
-    for seed in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]:
-        ImageDraw.floodfill(work, seed, SENTINEL, thresh=THRESH)
+    # ---- logo.png : recadrage sur tout ce qui est visible (glow inclus)
+    logo = src.crop(src.getbbox())
+    kb = save_png(logo, OUT_LOGO)
+    print(f"logo.png      : {logo.size[0]}x{logo.size[1]}  ({kb:.0f} KB)")
+    print(f"ASPECT_RATIO  : {logo.size[0]}/{logo.size[1]}")
 
-    # alpha : 0 la ou c'est devenu sentinelle, 255 ailleurs
-    wpx = work.load()
-    alpha = Image.new("L", (w, h), 255)
-    apx = alpha.load()
-    removed = 0
-    for y in range(h):
-        for x in range(w):
-            if wpx[x, y] == SENTINEL:
-                apx[x, y] = 0
-                removed += 1
-    print(f"fond retire   : {removed/(w*h)*100:.1f}% des pixels")
+    # ---- favicon : recadrage serre sur le sticker opaque, le glow ne sert a
+    #      rien a 16px et ne ferait que rapetisser le logo.
+    tight = square(src.crop(bbox_at(src, 32)))
+    fav = tight.resize((FAVICON_PX, FAVICON_PX), Image.LANCZOS)
+    kb = save_png(fav, OUT_FAVICON)
+    print(f"favicon.png   : {FAVICON_PX}x{FAVICON_PX}  ({kb:.0f} KB)")
 
-    if FEATHER:
-        alpha = alpha.filter(ImageFilter.GaussianBlur(0.6))
-
-    out = im.convert("RGBA")
-    out.putalpha(alpha)
-
-    # recadrage sur le contenu visible
-    bbox = out.getbbox()
-    if bbox:
-        out = out.crop(bbox)
-    print(f"recadre       : {out.size[0]}x{out.size[1]}  ratio {out.size[0]}/{out.size[1]}")
-
-    if os.path.exists(OUT) and not os.path.exists(BAK):
-        os.replace(OUT, BAK)
-        print(f"sauvegarde    : {os.path.basename(BAK)}")
-
-    out.save(OUT, optimize=True)
-    kb = os.path.getsize(OUT) / 1024
-    print(f"ecrit         : {os.path.relpath(OUT, HERE)}  ({kb:.0f} KB)")
-    # ratio a reporter dans build_landing.py (aspect-ratio)
-    print(f"ASPECT_RATIO  : {out.size[0]}/{out.size[1]}")
+    # ---- apple-touch-icon : iOS composite sur noir -> on impose le navy,
+    #      avec une marge de securite (iOS arrondit les coins).
+    pad = int(APPLE_PX * 0.08)
+    inner = tight.resize((APPLE_PX - 2 * pad, APPLE_PX - 2 * pad), Image.LANCZOS)
+    apple = Image.new("RGBA", (APPLE_PX, APPLE_PX), NAVY)
+    apple.paste(inner, (pad, pad), inner)
+    os.makedirs(DIST, exist_ok=True)
+    apple.convert("RGB").save(OUT_APPLE, optimize=True)
+    print(f"apple-touch   : {APPLE_PX}x{APPLE_PX}  ({os.path.getsize(OUT_APPLE)/1024:.0f} KB)")
 
 if __name__ == "__main__":
     main()

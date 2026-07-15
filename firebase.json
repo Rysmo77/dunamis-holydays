@@ -12,16 +12,23 @@
     ],
     "headers": [
       {
+        "//": "Par défaut on ne fige RIEN (le HTML doit toujours revalider : c'est lui qui porte les URL d'assets versionnées). Les règles plus bas, plus spécifiques, écrasent ce Cache-Control pour les assets.",
         "source": "**",
         "headers": [
           { "key": "X-Content-Type-Options", "value": "nosniff" },
           { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-          { "key": "Permissions-Policy", "value": "geolocation=(), microphone=(), camera=()" }
+          { "key": "Permissions-Policy", "value": "geolocation=(), microphone=(), camera=()" },
+          { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
         ]
       },
       {
         "source": "/og.png",
         "headers": [ { "key": "Cache-Control", "value": "public, max-age=86400" } ]
+      },
+      {
+        "//": "Assets (logo, polices, filigranes) : cache 1 an. Sûr car chaque URL porte un ?v=<hash> du contenu (cf. asset() dans build_landing.py) : un asset modifié change d'URL, donc jamais de version périmée servie.",
+        "source": "/assets/**",
+        "headers": [ { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" } ]
       }
     ]
   },

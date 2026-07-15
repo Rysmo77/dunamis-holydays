@@ -4,8 +4,8 @@ Fond dégradé navy + halo doré, logo de la marque, et bandeau d'accroche."""
 import os
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = "/Users/macbookair/Dunamis HolyDays 2026"
-DIST = os.path.join(ROOT, "Landing", "dist")
+HERE = os.path.dirname(os.path.abspath(__file__))   # Landing/
+DIST = os.path.join(HERE, "dist")
 os.makedirs(DIST, exist_ok=True)
 
 W, H = 1200, 630
@@ -29,11 +29,14 @@ img.paste(Image.new("RGB", (W, H), GOLD), (0, 0), glow)
 
 draw = ImageDraw.Draw(img)
 
-# Logo de la marque (version transparente, lettrage brush + soleil/croix)
-logo_path = os.path.join(ROOT, "Brand-Kit", "assets", "logo_transparent.png")
+# Logo de la marque : on part du même master transparent que la landing
+# (cf. make_logo_hd.py) — surtout pas de celui du Brand-Kit, qui est l'ancienne
+# version : l'aperçu de partage doit montrer le logo actuel.
+logo_path = os.path.join(HERE, "assets", "logo_src.png")
 if not os.path.exists(logo_path):
-    logo_path = os.path.join(ROOT, "Landing", "assets", "logo.png")
+    logo_path = os.path.join(HERE, "assets", "logo.png")
 logo = Image.open(logo_path).convert("RGBA")
+logo = logo.crop(logo.getbbox())      # retire les marges transparentes
 lw = 430
 lh = int(logo.height * lw / logo.width)
 logo = logo.resize((lw, lh), Image.LANCZOS)
