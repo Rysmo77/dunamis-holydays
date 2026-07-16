@@ -618,7 +618,7 @@ footer .footlink:hover{color:var(--gold);text-decoration-color:var(--gold)}
     <div class="cell p glass reveal d2 tilt-el"><span class="ic">✝️</span><h3>Mission</h3><p>Chaque événement, une porte ouverte pour évangéliser.</p></div>
     <div class="cell p glass reveal d3 tilt-el"><span class="ic">✨</span><h3>Excellence</h3><p>Servir Dieu avec soin et une qualité irréprochable.</p></div>
     <div class="cell live glass reveal d3 tilt-el">
-      <div><b data-count="500">0</b><span> personnes attendues</span></div>
+      <div><b data-count="200">0</b><span> personnes attendues</span></div>
       <div><b data-count="12">0</b><span> tribus mobilisées</span></div>
     </div>
     <div class="cell verse glass reveal d4 tilt-el">« Là où deux ou trois sont assemblés en mon nom, je suis au milieu d'eux. »</div>

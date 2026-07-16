@@ -194,7 +194,7 @@ VOICE = {
 # ----------------------------------------------------------------- PLAN MARKETING
 MKT_OBJECTIFS = [
     "Faire connaître Dunamis HolyDays 2026 à toute l'église et au-delà.",
-    "Remplir chaque événement (objectif BBQ : 500 personnes).",
+    "Remplir chaque événement (objectif BBQ : 200 personnes).",
     "Mobiliser les 12 tribus comme relais de diffusion.",
     "Créer une dynamique d'invitation (chaque membre ramène un ami non-chrétien).",
     "Évangéliser : faire des événements des portes d'entrée vers l'Évangile.",
@@ -249,7 +249,7 @@ MKT_CADENCE = [
 ]
 
 MKT_KPIS = [
-    "Présence par événement (objectif BBQ : 500).",
+    "Présence par événement (objectif BBQ : 200).",
     "Tickets vendus & recettes (BBQ : billet 2 000 F, T-shirt 5 000 F).",
     "Portée & engagement RS (vues, partages, stories).",
     "Nombre d'invités non-chrétiens venus (via comptage/enquête).",
