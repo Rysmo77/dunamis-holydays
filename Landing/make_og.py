@@ -63,7 +63,7 @@ def centered(text, y, f, fill):
 # Accroche + infos
 ty = logo_y + lh + 8
 centered("UN ÉTÉ DE PUISSANCE", ty, font(40), GOLD)
-centered("4 événements · Août 2026 · Dakar", ty + 54, font(28, bold=False), (235, 240, 255))
+centered("4 événements · Été 2026 · Dakar", ty + 54, font(28, bold=False), (235, 240, 255))
 
 # Bandeau des 4 couleurs d'events en bas
 strip_colors = [(142, 59, 154), (83, 168, 50), (28, 160, 227), (239, 90, 40)]

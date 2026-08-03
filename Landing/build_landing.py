@@ -48,7 +48,7 @@ APPCHECK_SITE_KEY = os.environ.get(
 # Réseaux sociaux + contact (remplacer '#'/valeurs par les vrais liens).
 CHURCH_URL = "https://vasesdhonneursenegal.com"
 CONTACT_LINE = (f'Organisé par <a href="{CHURCH_URL}" target="_blank" rel="noopener" '
-                f'class="footlink">l\'Église Vases d\'Honneur Dakar</a> · Août 2026')
+                f'class="footlink">l\'Église Vases d\'Honneur Dakar</a> · Été 2026')
 
 # ---- Assets servis en fichiers (voir le docstring pour le pourquoi) ----------
 ASSETS = os.path.join(ROOT, "assets")
@@ -78,7 +78,7 @@ def og_image_url():
     return "%s/og.png?v=%s" % (SITE_URL, h8)
 
 OG_IMAGE = og_image_url()
-OG_ALT = "Logo Dunamis HolyDays 2026 — 4 événements en août à Dakar"
+OG_ALT = "Logo Dunamis HolyDays 2026 — 4 événements cet été à Dakar"
 
 # Fonds « filigrane » par event (niveaux de gris, luminance centrée sur 128 =
 # neutre pour le mix-blend-mode:soft-light appliqué côté CSS). Générés par
@@ -91,7 +91,7 @@ HTML = r'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dunamis HolyDays 2026 — Un été de puissance</title>
-<meta name="description" content="Dunamis HolyDays 2026 : 4 rendez-vous en août à Dakar. Soirée de Wow, Fit & Faith, ResHo Konnexion, BBQ Géant. Organisé par l'Église Vases d'Honneur Dakar.">
+<meta name="description" content="Dunamis HolyDays 2026 : 4 rendez-vous cet été à Dakar. Soirée de Wow, Fit & Faith, ResHo Konnexion, BBQ Géant. Organisé par l'Église Vases d'Honneur Dakar.">
 <link rel="canonical" href="__SITE__/">
 <link rel="icon" type="image/png" href="__FAVICON__">
 __PRELOADS__
@@ -100,7 +100,7 @@ __PRELOADS__
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dunamis HolyDays 2026">
 <meta property="og:title" content="Dunamis HolyDays 2026 — Un été de puissance">
-<meta property="og:description" content="4 rendez-vous en août à Dakar : Soirée de Wow, Fit & Faith, ResHo Konnexion, BBQ Géant. Église Vases d'Honneur Dakar.">
+<meta property="og:description" content="4 rendez-vous cet été à Dakar : Soirée de Wow, Fit & Faith, ResHo Konnexion, BBQ Géant. Église Vases d'Honneur Dakar.">
 <meta property="og:url" content="__SITE__/">
 <meta property="og:image" content="__OGIMG__">
 <meta property="og:image:type" content="image/png">
@@ -110,7 +110,7 @@ __PRELOADS__
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Dunamis HolyDays 2026 — Un été de puissance">
-<meta name="twitter:description" content="4 rendez-vous en août à Dakar. Un été de puissance ✝️">
+<meta name="twitter:description" content="4 rendez-vous cet été à Dakar. Un été de puissance ✝️">
 <meta name="twitter:image" content="__OGIMG__">
 <meta name="twitter:image:alt" content="__OGALT__">
 <meta name="theme-color" content="#0C2C7C">
@@ -587,7 +587,7 @@ footer .footlink:hover{color:var(--gold);text-decoration-color:var(--gold)}
   <div class="logo logoimg" role="img" aria-label="Dunamis HolyDays 2026"></div>
   <h1 class="hero-h" aria-label="Un été de puissance."><span data-split>Un</span> <span data-split>été</span> <span data-split>de</span> <span data-split class="gradient-text">puissance.</span></h1>
   <div class="tag">Une famille en fête.</div>
-  <p class="sub">Quatre rendez-vous en août à Dakar pour s'amuser ensemble, rassembler l'Église et vivre la bonne nouvelle dans la joie.</p>
+  <p class="sub">Quatre rendez-vous cet été à Dakar pour s'amuser ensemble, rassembler l'Église et vivre la bonne nouvelle dans la joie.</p>
   <div class="count" id="countdown" aria-live="polite">
     <div class="c"><b id="cd-d">--</b><span>jours</span></div>
     <div class="c"><b id="cd-h">--</b><span>heures</span></div>
@@ -611,7 +611,7 @@ footer .footlink:hover{color:var(--gold);text-decoration-color:var(--gold)}
   <div class="bento tilt">
     <div class="cell big glass reveal d1 tilt-el">
       <div class="num gradient-text">4</div>
-      <div class="lbl">événements en août à Dakar — une famille qui se rassemble, s'amuse et évangélise dans la joie.</div>
+      <div class="lbl">événements cet été à Dakar — une famille qui se rassemble, s'amuse et évangélise dans la joie.</div>
     </div>
     <div class="cell p glass reveal d1 tilt-el"><span class="ic">🎉</span><h3>Joie</h3><p>La fête comme langage : couleurs, énergie, sourires.</p></div>
     <div class="cell p glass reveal d2 tilt-el"><span class="ic">🤝</span><h3>Communion</h3><p>Rassembler le corps de Christ, toutes tribus confondues.</p></div>
@@ -649,16 +649,16 @@ __WORLDS__
   <h2 class="reveal d1">Programme & infos pratiques</h2>
   <div class="timeline">
     <div class="tl reveal d1" style="border-left-color:var(--violet)">
-      <div class="d">Sam 8 août</div><div class="n">Soirée de Wow<small>Soirée ciné</small></div>
+      <div class="d">Sam 15 août</div><div class="n">Soirée de Wow<small>Soirée ciné</small></div>
       <div class="meta"><span class="todo">Lieu &amp; heure à confirmer</span></div></div>
     <div class="tl reveal d1" style="border-left-color:var(--green)">
-      <div class="d">Sam 15 août</div><div class="n">Fit &amp; Faith<small>Journée sportive</small></div>
+      <div class="d">Sam 22 août</div><div class="n">Fit &amp; Faith<small>Journée sportive</small></div>
       <div class="meta"><span class="todo">Lieu &amp; heure à confirmer</span></div></div>
     <div class="tl reveal d2" style="border-left-color:var(--blue)">
-      <div class="d">Sam 22 août</div><div class="n">ResHo Konnexion<small>Journée business</small></div>
+      <div class="d">Sam 29 août</div><div class="n">ResHo Konnexion<small>Journée business</small></div>
       <div class="meta"><span class="todo">Lieu &amp; heure à confirmer</span></div></div>
     <div class="tl reveal d2" style="border-left-color:var(--orange)">
-      <div class="d">Sam 29 août</div><div class="n">BBQ Géant<small>Gospel BBQ</small></div>
+      <div class="d">Sam 5 sept.</div><div class="n">BBQ Géant<small>Gospel BBQ</small></div>
       <div class="meta">Centre Culturel Blaise Senghor<br>14h–20h · Ticket 2 000 F · T-shirt 5 000 F</div></div>
   </div>
 </section>
@@ -676,8 +676,8 @@ __WORLDS__
 
 <!-- ticker -->
 <div class="ticker rev" aria-hidden="true"><div class="track">
-  <span class="out">Joie</span><span>Communion</span><span class="out">Mission</span><span>Excellence</span><span class="out">Août 2026 · Dakar</span>
-  <span class="out">Joie</span><span>Communion</span><span class="out">Mission</span><span>Excellence</span><span class="out">Août 2026 · Dakar</span>
+  <span class="out">Joie</span><span>Communion</span><span class="out">Mission</span><span>Excellence</span><span class="out">Été 2026 · Dakar</span>
+  <span class="out">Joie</span><span>Communion</span><span class="out">Mission</span><span>Excellence</span><span class="out">Été 2026 · Dakar</span>
 </div></div>
 
 <!-- footer -->
@@ -867,10 +867,10 @@ btnTop.onclick=()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'});
 
 /* countdown to next event */
 const EVENTS=[
-  {name:'la Soirée de Wow',date:'2026-08-08T19:00:00'},
-  {name:'Fit & Faith',date:'2026-08-15T09:00:00'},
-  {name:'ResHo Konnexion',date:'2026-08-22T09:00:00'},
-  {name:'le BBQ Géant',date:'2026-08-29T14:00:00'}
+  {name:'la Soirée de Wow',date:'2026-08-15T19:00:00'},
+  {name:'Fit & Faith',date:'2026-08-22T09:00:00'},
+  {name:'ResHo Konnexion',date:'2026-08-29T09:00:00'},
+  {name:'le BBQ Géant',date:'2026-09-05T14:00:00'}
 ];
 function nextEvent(){const now=Date.now();return EVENTS.find(e=>new Date(e.date).getTime()>now)||EVENTS[EVENTS.length-1];}
 function tick(){const e=nextEvent();let diff=new Date(e.date).getTime()-Date.now();if(diff<0)diff=0;
@@ -894,7 +894,7 @@ function addCal(name,iso,hours){
 
 /* share */
 const shareURL=location.href.split('?')[0];
-const shareTxt='🎉 Rejoins-moi à Dunamis HolyDays 2026 ! 4 événements en août à Dakar. Un été de puissance ✝️';
+const shareTxt='🎉 Rejoins-moi à Dunamis HolyDays 2026 ! 4 événements cet été à Dakar. Un été de puissance ✝️';
 const waShare=()=>open('https://wa.me/?text='+encodeURIComponent(shareTxt+' '+shareURL),'_blank');
 document.getElementById('share-wa').onclick=waShare;
 document.getElementById('reg-share').onclick=waShare;
@@ -1024,26 +1024,26 @@ __FIREBASE__
 
 # ---------------- WORLDS ----------------
 EVENTS = [
-    dict(id="wow", num="01", kicker="Soirée Ciné", name="Soirée de Wow", date="Samedi 8 Août 2026",
-         iso="2026-08-08T19:00:00", dur=3, sig="var(--violet)",
+    dict(id="wow", num="01", kicker="Soirée Ciné", name="Soirée de Wow", date="Samedi 15 Août 2026",
+         iso="2026-08-15T19:00:00", dur=3, sig="var(--violet)",
          promise="Une projection événement, du pop-corn, de l'émotion et un message qui touche le cœur.",
          mood="Nuit étoilée, tapis rouge, projecteur, magie du grand écran.",
          cues=["🎬 Ciné", "🍿 Pop-corn", "✨ Émotion", "🌙 Nuit"],
          real=False),
-    dict(id="fit", num="02", kicker="Journée Sportive", name="Fit & Faith", date="Samedi 15 Août 2026",
-         iso="2026-08-15T09:00:00", dur=6, sig="var(--green)",
+    dict(id="fit", num="02", kicker="Journée Sportive", name="Fit & Faith", date="Samedi 22 Août 2026",
+         iso="2026-08-22T09:00:00", dur=6, sig="var(--green)",
          promise="Tournois, défis fitness, échauffement collectif — bouger son corps, fortifier sa foi.",
          mood="Énergie, sueur saine, dépassement de soi, corps & esprit alignés.",
          cues=["🏃 Sport", "💪 Fitness", "🏅 Tournois", "🤝 Équipe"],
          real=False),
-    dict(id="resho", num="03", kicker="Journée Business", name="ResHo Konnexion", date="Samedi 22 Août 2026",
-         iso="2026-08-22T09:00:00", dur=6, sig="var(--blue)",
+    dict(id="resho", num="03", kicker="Journée Business", name="ResHo Konnexion", date="Samedi 29 Août 2026",
+         iso="2026-08-29T09:00:00", dur=6, sig="var(--blue)",
          promise="Networking chrétien, panels, pitchs et connexions d'affaires bénies.",
          mood="Réseau, ambition sanctifiée, échanges, opportunités, élégance sobre.",
          cues=["💼 Business", "🤝 Networking", "🎤 Panels", "🚀 Pitchs"],
          real=False),
-    dict(id="bbq", num="04", kicker="Gospel BBQ", name="BBQ Géant", date="Samedi 29 Août 2026",
-         iso="2026-08-29T14:00:00", dur=6, sig="var(--orange)",
+    dict(id="bbq", num="04", kicker="Gospel BBQ", name="BBQ Géant", date="Samedi 5 Septembre 2026",
+         iso="2026-09-05T14:00:00", dur=6, sig="var(--orange)",
          promise="Grillades, concert gospel, stands, ambiance festive — annoncer la bonne nouvelle en fête.",
          mood="Feu, braises, fumée, partage, grande tablée sous les étoiles.",
          cues=["🔥 Grillades", "🎶 Gospel", "🍢 Stands", "🎉 Fête"],
@@ -1089,7 +1089,7 @@ def world_html(e):
 worlds = "".join(world_html(e) for e in EVENTS)
 
 # Cases à cocher du formulaire, dérivées de EVENTS (noms/dates/couleurs jamais dupliqués).
-# « Samedi 8 Août 2026 » -> « 8 août »
+# « Samedi 15 Août 2026 » -> « 15 août »
 def short_date(d):
     return " ".join(d.split()[1:3]).lower()
 
