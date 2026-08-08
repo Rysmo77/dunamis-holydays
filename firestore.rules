@@ -60,7 +60,13 @@ service cloud.firestore {
         && request.resource.data[field].size() <= maxLen;
     }
     function isValidRegistration() {
-      let allowedEvents = ['Soirée de Wow', 'Fit & Faith', 'ResHo Konnexion', 'BBQ Géant'];
+      let allowedEvents = ['Soirée Ciné', 'Fit & Faith', 'ResHo Konnexion', 'BBQ Géant',
+        // Ancien nom de la Soirée Ciné, toléré le temps que les pages restées
+        // ouvertes avant le renommage se rechargent. À retirer ensuite.
+        'Soirée de Wow'];
+      // Nombre réel d'activités : allowedEvents en contient une de plus (l'alias
+      // ci-dessus), s'en servir comme borne laisserait passer 5 choix.
+      let maxEvents = 4;
       let fields = ['nom', 'telephone', 'events', 'message', 'accompagnants', 'consent', 'createdAt'];
       return request.resource.data.keys().hasOnly(fields)
         && request.resource.data.keys().hasAll(fields)
@@ -68,7 +74,7 @@ service cloud.firestore {
         && validString('telephone', 7, 30)
         && request.resource.data.events is list
         && request.resource.data.events.size() >= 1
-        && request.resource.data.events.size() <= allowedEvents.size()
+        && request.resource.data.events.size() <= maxEvents
         && request.resource.data.events.hasOnly(allowedEvents)
         && request.resource.data.events.toSet().size() == request.resource.data.events.size()
         && validString('message', 0, 500)

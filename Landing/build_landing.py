@@ -91,7 +91,7 @@ HTML = r'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dunamis HolyDays 2026 — Un été de puissance</title>
-<meta name="description" content="Dunamis HolyDays 2026 : 4 rendez-vous cet été à Dakar. Soirée de Wow, Fit & Faith, ResHo Konnexion, BBQ Géant. Organisé par l'Église Vases d'Honneur Dakar.">
+<meta name="description" content="Dunamis HolyDays 2026 : 4 rendez-vous cet été à Dakar. Soirée Ciné, Fit & Faith, ResHo Konnexion, BBQ Géant. Organisé par l'Église Vases d'Honneur Dakar.">
 <link rel="canonical" href="__SITE__/">
 <link rel="icon" type="image/png" href="__FAVICON__">
 __PRELOADS__
@@ -100,7 +100,7 @@ __PRELOADS__
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dunamis HolyDays 2026">
 <meta property="og:title" content="Dunamis HolyDays 2026 — Un été de puissance">
-<meta property="og:description" content="4 rendez-vous cet été à Dakar : Soirée de Wow, Fit & Faith, ResHo Konnexion, BBQ Géant. Église Vases d'Honneur Dakar.">
+<meta property="og:description" content="4 rendez-vous cet été à Dakar : Soirée Ciné, Fit & Faith, ResHo Konnexion, BBQ Géant. Église Vases d'Honneur Dakar.">
 <meta property="og:url" content="__SITE__/">
 <meta property="og:image" content="__OGIMG__">
 <meta property="og:image:type" content="image/png">
@@ -574,7 +574,7 @@ footer .footlink:hover{color:var(--gold);text-decoration-color:var(--gold)}
      créerait un bloc conteneur et casserait le position:fixed du rail) -->
 <div class="dots" id="rail">
   <a href="#hero" data-l="Accueil" data-sec="hero" class="active"></a>
-  <a href="#wow" data-l="Soirée de Wow" data-sec="wow"></a>
+  <a href="#wow" data-l="Soirée Ciné" data-sec="wow"></a>
   <a href="#fit" data-l="Fit &amp; Faith" data-sec="fit"></a>
   <a href="#resho" data-l="ResHo" data-sec="resho"></a>
   <a href="#bbq" data-l="BBQ Géant" data-sec="bbq"></a>
@@ -600,8 +600,8 @@ footer .footlink:hover{color:var(--gold);text-decoration-color:var(--gold)}
 
 <!-- ticker -->
 <div class="ticker" aria-hidden="true"><div class="track">
-  <span>Soirée de Wow</span><span class="out">Fit &amp; Faith</span><span>ResHo Konnexion</span><span class="out">BBQ Géant</span><span>Un été de puissance</span>
-  <span>Soirée de Wow</span><span class="out">Fit &amp; Faith</span><span>ResHo Konnexion</span><span class="out">BBQ Géant</span><span>Un été de puissance</span>
+  <span>Soirée Ciné</span><span class="out">Fit &amp; Faith</span><span>ResHo Konnexion</span><span class="out">BBQ Géant</span><span>Un été de puissance</span>
+  <span>Soirée Ciné</span><span class="out">Fit &amp; Faith</span><span>ResHo Konnexion</span><span class="out">BBQ Géant</span><span>Un été de puissance</span>
 </div></div>
 
 <!-- manifesto -->
@@ -632,7 +632,7 @@ footer .footlink:hover{color:var(--gold);text-decoration-color:var(--gold)}
     <h2 class="reveal d1">Quatre activités.<br>Une seule <span class="gradient-text">famille</span>.</h2>
     <div class="jbar" aria-hidden="true"><i id="jbar-i"></i></div>
     <div class="wc" id="jchips" aria-hidden="true">
-      <b style="--c:var(--violet)" data-jc="0">Soirée de Wow</b>
+      <b style="--c:var(--violet)" data-jc="0">Soirée Ciné</b>
       <b style="--c:var(--green)" data-jc="1">Fit &amp; Faith</b>
       <b style="--c:var(--blue)" data-jc="2">ResHo Konnexion</b>
       <b style="--c:var(--orange)" data-jc="3">BBQ Géant</b>
@@ -647,20 +647,7 @@ __WORLDS__
 <section id="programme" data-theme="navy">
   <div class="kicker reveal">Le cahier de charge</div>
   <h2 class="reveal d1">Programme & infos pratiques</h2>
-  <div class="timeline">
-    <div class="tl reveal d1" style="border-left-color:var(--violet)">
-      <div class="d">Sam 15 août</div><div class="n">Soirée de Wow<small>Soirée ciné</small></div>
-      <div class="meta"><span class="todo">Lieu &amp; heure à confirmer</span></div></div>
-    <div class="tl reveal d1" style="border-left-color:var(--green)">
-      <div class="d">Sam 22 août</div><div class="n">Fit &amp; Faith<small>Journée sportive</small></div>
-      <div class="meta"><span class="todo">Lieu &amp; heure à confirmer</span></div></div>
-    <div class="tl reveal d2" style="border-left-color:var(--blue)">
-      <div class="d">Sam 29 août</div><div class="n">ResHo Konnexion<small>Journée business</small></div>
-      <div class="meta"><span class="todo">Lieu &amp; heure à confirmer</span></div></div>
-    <div class="tl reveal d2" style="border-left-color:var(--orange)">
-      <div class="d">Sam 5 sept.</div><div class="n">BBQ Géant<small>Gospel BBQ</small></div>
-      <div class="meta">Centre Culturel Blaise Senghor<br>14h–20h · Ticket 2 000 F · T-shirt 5 000 F</div></div>
-  </div>
+  <div class="timeline">__TIMELINE__</div>
 </section>
 
 <!-- invite -->
@@ -865,13 +852,8 @@ function onScroll(){
 addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll);}},{passive:true});onScroll();
 btnTop.onclick=()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'});
 
-/* countdown to next event */
-const EVENTS=[
-  {name:'la Soirée de Wow',date:'2026-08-15T19:00:00'},
-  {name:'Fit & Faith',date:'2026-08-22T09:00:00'},
-  {name:'ResHo Konnexion',date:'2026-08-29T09:00:00'},
-  {name:'le BBQ Géant',date:'2026-09-05T14:00:00'}
-];
+/* countdown to next event — dérivé de EVENTS (build_landing.py) */
+const EVENTS=__COUNTDOWN__;
 function nextEvent(){const now=Date.now();return EVENTS.find(e=>new Date(e.date).getTime()>now)||EVENTS[EVENTS.length-1];}
 function tick(){const e=nextEvent();let diff=new Date(e.date).getTime()-Date.now();if(diff<0)diff=0;
   const d=Math.floor(diff/864e5),h=Math.floor(diff/36e5)%24,m=Math.floor(diff/6e4)%60,s=Math.floor(diff/1e3)%60;
@@ -1023,60 +1005,85 @@ __FIREBASE__
 </html>'''
 
 # ---------------- WORLDS ----------------
+TBC = "à confirmer"
+# Sentinelle : c'est elle, et pas le texte affiché, qui déclenche la gratuité
+# dans les données structurées (_event_ld).
+GRATUIT = "Gratuit"
+
+# Source unique des 4 événements. Les infos pratiques (lieu / quartier / horaire /
+# tarif) valent None tant qu'elles ne sont pas arrêtées : tout ce qui les affiche
+# (tuile du monde, timeline #programme, JSON-LD) en dérive, jamais de recopie.
+# `cd` = libellé du compte à rebours du hero (« avant … »), avec son article.
 EVENTS = [
-    dict(id="wow", num="01", kicker="Soirée Ciné", name="Soirée de Wow", date="Samedi 15 Août 2026",
-         iso="2026-08-15T19:00:00", dur=3, sig="var(--violet)",
+    dict(id="wow", num="01", kicker="Projection & Pop-corn", name="Soirée Ciné", date="Samedi 15 Août 2026",
+         iso="2026-08-15T17:00:00", dur=3, sig="var(--violet)", cd="la Soirée Ciné",
+         lieu="Université du Sahel", quartier="Mermoz", horaire="17h00", tarif=GRATUIT,
          promise="Une projection événement, du pop-corn, de l'émotion et un message qui touche le cœur.",
          mood="Nuit étoilée, tapis rouge, projecteur, magie du grand écran.",
-         cues=["🎬 Ciné", "🍿 Pop-corn", "✨ Émotion", "🌙 Nuit"],
-         real=False),
+         cues=["🎬 Ciné", "🍿 Pop-corn", "✨ Émotion", "🌙 Nuit"]),
     dict(id="fit", num="02", kicker="Journée Sportive", name="Fit & Faith", date="Samedi 22 Août 2026",
-         iso="2026-08-22T09:00:00", dur=6, sig="var(--green)",
+         iso="2026-08-22T09:00:00", dur=6, sig="var(--green)", cd="Fit & Faith",
+         lieu=None, quartier=None, horaire=None, tarif=GRATUIT,
          promise="Tournois, défis fitness, échauffement collectif — bouger son corps, fortifier sa foi.",
          mood="Énergie, sueur saine, dépassement de soi, corps & esprit alignés.",
-         cues=["🏃 Sport", "💪 Fitness", "🏅 Tournois", "🤝 Équipe"],
-         real=False),
+         cues=["🏃 Sport", "💪 Fitness", "🏅 Tournois", "🤝 Équipe"]),
     dict(id="resho", num="03", kicker="Journée Business", name="ResHo Konnexion", date="Samedi 29 Août 2026",
-         iso="2026-08-29T09:00:00", dur=6, sig="var(--blue)",
+         iso="2026-08-29T09:00:00", dur=6, sig="var(--blue)", cd="ResHo Konnexion",
+         lieu=None, quartier=None, horaire=None, tarif=None,
          promise="Networking chrétien, panels, pitchs et connexions d'affaires bénies.",
          mood="Réseau, ambition sanctifiée, échanges, opportunités, élégance sobre.",
-         cues=["💼 Business", "🤝 Networking", "🎤 Panels", "🚀 Pitchs"],
-         real=False),
+         cues=["💼 Business", "🤝 Networking", "🎤 Panels", "🚀 Pitchs"]),
     dict(id="bbq", num="04", kicker="Gospel BBQ", name="BBQ Géant", date="Samedi 5 Septembre 2026",
-         iso="2026-09-05T14:00:00", dur=6, sig="var(--orange)",
+         iso="2026-09-05T14:00:00", dur=6, sig="var(--orange)", cd="le BBQ Géant",
+         lieu=None, quartier=None, horaire=None, tarif=None,
          promise="Grillades, concert gospel, stands, ambiance festive — annoncer la bonne nouvelle en fête.",
          mood="Feu, braises, fumée, partage, grande tablée sous les étoiles.",
-         cues=["🔥 Grillades", "🎶 Gospel", "🍢 Stands", "🎉 Fête"],
-         real=True),
+         cues=["🔥 Grillades", "🎶 Gospel", "🍢 Stands", "🎉 Fête"]),
 ]
+
+def lieu_txt(e):
+    """« Université du Sahel, Mermoz » — ou « à confirmer »."""
+    if not e["lieu"]:
+        return TBC
+    return e["lieu"] + (", " + e["quartier"] if e["quartier"] else "")
+
+def confirme(e):
+    """Badge doré « Infos confirmées » : le lieu et l'heure suffisent.
+
+    Le tarif n'entre pas dans le calcul : c'est l'info qui se fige en dernier,
+    l'attendre priverait du badge un événement dont la salle et l'horaire sont
+    pourtant arrêtés.
+    """
+    return bool(e["lieu"] and e["horaire"])
 
 def world_html(e):
     cues = "".join(f"<li>{c}</li>" for c in e["cues"])
-    if e["real"]:
-        info_tile = ('<div class="ptile"><span class="real">Infos confirmées</span>'
-                     '<div class="info" style="margin-top:10px"><b>📍 Lieu :</b> Centre Culturel Blaise Senghor<br>'
-                     '<b>🕑 Horaire :</b> 14h – 20h<br>'
-                     '<b>🎟️ Ticket :</b> 2 000 F · <b>👕 T-shirt :</b> 5 000 F</div></div>')
-    else:
-        info_tile = ('<div class="ptile"><span class="todo">Infos à confirmer</span>'
-                     '<div class="info" style="margin-top:10px"><b>📍 Lieu :</b> à confirmer<br>'
-                     '<b>🕑 Horaire :</b> à confirmer<br>'
-                     '<b>🎟️ Tarif :</b> à confirmer</div></div>')
+    badge = ('<span class="real">Infos confirmées</span>' if confirme(e)
+             else '<span class="todo">Infos à confirmer</span>')
+    info_tile = (f'<div class="ptile">{badge}'
+                 f'<div class="info" style="margin-top:10px">'
+                 f'<b>📍 Lieu :</b> {html.escape(lieu_txt(e))}<br>'
+                 f'<b>🕑 Horaire :</b> {html.escape(e["horaire"] or TBC)}<br>'
+                 f'<b>🎟️ Tarif :</b> {html.escape(e["tarif"] or TBC)}</div></div>')
+    # Les libellés passent par html.escape : « Fit & Faith » et « Projection &
+    # Pop-corn » contiennent une esperluette. Dans un attribut, le navigateur la
+    # redonne décodée à dataset.reg / dataset.cal — la valeur JS est intacte.
+    name = html.escape(e["name"])
     return f'''
 <section id="{e['id']}" class="world" data-theme="{e['id']}">
   <div class="wbg" aria-hidden="true" style="background-image:url('{EVENT_BG[e['id']]}')"></div>
   <div class="wnum" data-par="0.12">{e['num']}</div>
   <div class="inner tilt">
     <div>
-      <div class="kicker reveal" style="color:var(--gold)">{e['kicker']}</div>
+      <div class="kicker reveal" style="color:var(--gold)">{html.escape(e['kicker'])}</div>
       <span class="date-badge reveal d1">📅 {e['date']}</span>
-      <h2 class="reveal d1 gradient-text" style="--g2:#fff">{e['name']}</h2>
+      <h2 class="reveal d1 gradient-text" style="--g2:#fff">{name}</h2>
       <p class="promise reveal d2">{e['promise']}</p>
       <p class="mood reveal d2">{e['mood']}</p>
       <ul class="cues reveal d3">{cues}</ul>
       <div class="btnrow reveal d3">
-        <button class="btn solid magnetic" data-reg="{e['name']}">🎟️ Réserver ma place</button>
-        <button class="btn ghost magnetic" data-cal="{e['name']}|{e['iso']}|{e['dur']}">＋ Ajouter au calendrier</button>
+        <button class="btn solid magnetic" data-reg="{name}">🎟️ Réserver ma place</button>
+        <button class="btn ghost magnetic" data-cal="{name}|{e['iso']}|{e['dur']}">＋ Ajouter au calendrier</button>
       </div>
     </div>
     <div class="panel glass reveal d2 tilt-el">
@@ -1087,6 +1094,37 @@ def world_html(e):
 </section>'''
 
 worlds = "".join(world_html(e) for e in EVENTS)
+
+# Timeline de la section #programme, dérivée de EVENTS. Elle répétait date, nom,
+# surtitre, lieu, horaire et tarif en dur : quatrième copie à resynchroniser à
+# chaque changement d'info pratique.
+# « Samedi 5 Septembre 2026 » -> « Sam 5 sept. »
+MOIS_COURT = {"septembre": "sept."}
+
+def tl_date(d):
+    jour, num, mois, _an = d.split()
+    mois = mois.lower()
+    return "%s %s %s" % (jour[:3], num, MOIS_COURT.get(mois, mois))
+
+def timeline_html(i, e):
+    # Apparition décalée par paires (d1, d1, d2, d2), comme avant la génération.
+    delay = "d1" if i < 2 else "d2"
+    if confirme(e):
+        meta = "%s<br>%s" % (html.escape(lieu_txt(e)), html.escape(e["horaire"]))
+        tarif = e["tarif"] or ("Tarif " + TBC)
+    else:
+        meta = '<span class="todo">Lieu &amp; heure à confirmer</span>'
+        # Le tarif peut être arrêté avant le lieu (Fit & Faith est gratuit) :
+        # on ne l'annonce alors que s'il est connu.
+        tarif = e["tarif"]
+    if tarif:
+        meta += " · " + html.escape(tarif)
+    return (f'<div class="tl reveal {delay}" style="border-left-color:{e["sig"]}">'
+            f'<div class="d">{tl_date(e["date"])}</div>'
+            f'<div class="n">{html.escape(e["name"])}<small>{html.escape(e["kicker"])}</small></div>'
+            f'<div class="meta">{meta}</div></div>')
+
+timeline = "".join(timeline_html(i, e) for i, e in enumerate(EVENTS))
 
 # Cases à cocher du formulaire, dérivées de EVENTS (noms/dates/couleurs jamais dupliqués).
 # « Samedi 15 Août 2026 » -> « 15 août »
@@ -1256,15 +1294,19 @@ firebase_module = (FIREBASE_MODULE
 # Le Sénégal est à UTC+0 toute l'année (pas d'heure d'été).
 TZ = "+00:00"
 
-# Lieu : seul le BBQ est confirmé (real=True). Pour les 3 autres la page affiche
-# « Lieu & heure à confirmer » -> on ne déclare que la ville. Inventer une salle
-# rendrait les données structurées fausses.
-# NB : ces valeurs sont aussi écrites en dur dans la copie de la page (section
-# #journey) ; si le lieu ou le tarif change, mettre les deux à jour.
+# Lieu : dérivé du champ `lieu` de EVENTS, comme la page elle-même. Tant qu'une
+# salle n'est pas arrêtée on ne déclare que la ville — inventer un lieu rendrait
+# les données structurées fausses.
 _DAKAR_ADDR = {"@type": "PostalAddress", "addressLocality": "Dakar", "addressCountry": "SN"}
 CITY_ONLY = {"@type": "Place", "name": "Dakar, Sénégal", "address": _DAKAR_ADDR}
-BBQ_VENUE = {"@type": "Place", "name": "Centre Culturel Blaise Senghor", "address": _DAKAR_ADDR}
-BBQ_PRICE = "2000"      # F CFA, cf. « Ticket 2 000 F » dans la page
+
+def _venue_ld(e):
+    if not e["lieu"]:
+        return CITY_ONLY
+    addr = dict(_DAKAR_ADDR)
+    if e["quartier"]:
+        addr["streetAddress"] = e["quartier"]
+    return {"@type": "Place", "name": e["lieu"], "address": addr}
 
 ORG_ID = SITE_URL + "/#organization"
 
@@ -1280,18 +1322,18 @@ def _event_ld(e):
         "endDate": end.isoformat() + TZ,
         "eventStatus": "https://schema.org/EventScheduled",
         "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-        "location": BBQ_VENUE if e["real"] else CITY_ONLY,
+        "location": _venue_ld(e),
         "image": OG_IMAGE,
         "url": SITE_URL + "/",
         "inLanguage": "fr-FR",
         "organizer": {"@id": ORG_ID},
     }
-    # Le tarif du BBQ est le seul annoncé. Pour les 3 autres il n'est pas encore
-    # arrêté : on n'émet ni offers ni isAccessibleForFree plutôt que de affirmer
-    # une gratuité qu'on ignore (real=False = « infos à confirmer », pas « gratuit »).
-    if e["real"]:
-        ld["isAccessibleForFree"] = False
-        ld["offers"] = {"@type": "Offer", "price": BBQ_PRICE, "priceCurrency": "XOF",
+    # On ne déclare un prix que là où il est arrêté. tarif=None (« à confirmer »)
+    # n'émet ni offers ni isAccessibleForFree : « pas encore fixé » n'est pas
+    # « gratuit », et l'affirmer serait faux.
+    if e["tarif"] == GRATUIT:
+        ld["isAccessibleForFree"] = True
+        ld["offers"] = {"@type": "Offer", "price": "0", "priceCurrency": "XOF",
                         "url": SITE_URL + "/", "availability": "https://schema.org/InStock"}
     return ld
 
@@ -1313,6 +1355,9 @@ jsonld_tag = ('<script type="application/ld+json">%s</script>'
 
 out = (HTML
        .replace("__WORLDS__", worlds)
+       .replace("__TIMELINE__", timeline)
+       .replace("__COUNTDOWN__", json.dumps(
+           [{"name": e["cd"], "date": e["iso"]} for e in EVENTS], ensure_ascii=False))
        .replace("__EVENTPICK__", eventpick)
        .replace("__FONTS__", FONTS)
        .replace("__PRELOADS__", PRELOADS)

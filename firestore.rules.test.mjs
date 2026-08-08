@@ -51,8 +51,14 @@ const noEvents = () => { const f = base(); delete f.events; return f; };
 
 const CASES = [
   ['1 activité valide', base(), true],
-  ['3 activités valides', base({ events: V.arr(['Soirée de Wow', 'Fit & Faith', 'BBQ Géant']) }), true],
-  ['les 4 activités', base({ events: V.arr(['Soirée de Wow', 'Fit & Faith', 'ResHo Konnexion', 'BBQ Géant']) }), true],
+  ['3 activités valides', base({ events: V.arr(['Soirée Ciné', 'Fit & Faith', 'BBQ Géant']) }), true],
+  ['les 4 activités', base({ events: V.arr(['Soirée Ciné', 'Fit & Faith', 'ResHo Konnexion', 'BBQ Géant']) }), true],
+  // « Soirée de Wow » est l'ancien nom de la Soirée Ciné : toléré le temps que les
+  // pages ouvertes avant le renommage se rechargent, mais il ne fait pas une 5e
+  // activité — la borne maxEvents doit tenir.
+  ['ancien nom accepté (transition)', base({ events: V.arr(['Soirée de Wow']) }), true],
+  ['5 activités (les 4 + alias) -> refus',
+   base({ events: V.arr(['Soirée Ciné', 'Soirée de Wow', 'Fit & Faith', 'ResHo Konnexion', 'BBQ Géant']) }), false],
   ['accompagnants renseignés', base({ accompagnants: V.arr(['Awa', 'Moussa']) }), true],
   ['liste vide -> refus', base({ events: { arrayValue: {} } }), false],
   ['valeur hors liste -> refus', base({ events: V.arr(['Rave Party']) }), false],
