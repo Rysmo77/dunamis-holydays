@@ -91,7 +91,7 @@ HTML = r'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dunamis HolyDays 2026 — Un été de puissance</title>
-<meta name="description" content="Dunamis HolyDays 2026 : 4 rendez-vous cet été à Dakar. Soirée Ciné, Fit & Faith, ResHo Konnexion, BBQ Géant. Organisé par l'Église Vases d'Honneur Dakar.">
+<meta name="description" content="Dunamis HolyDays 2026 : 4 rendez-vous cet été à Dakar. __EVENTLIST__. Organisé par l'Église Vases d'Honneur Dakar.">
 <link rel="canonical" href="__SITE__/">
 <link rel="icon" type="image/png" href="__FAVICON__">
 __PRELOADS__
@@ -100,7 +100,7 @@ __PRELOADS__
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dunamis HolyDays 2026">
 <meta property="og:title" content="Dunamis HolyDays 2026 — Un été de puissance">
-<meta property="og:description" content="4 rendez-vous cet été à Dakar : Soirée Ciné, Fit & Faith, ResHo Konnexion, BBQ Géant. Église Vases d'Honneur Dakar.">
+<meta property="og:description" content="4 rendez-vous cet été à Dakar : __EVENTLIST__. Église Vases d'Honneur Dakar.">
 <meta property="og:url" content="__SITE__/">
 <meta property="og:image" content="__OGIMG__">
 <meta property="og:image:type" content="image/png">
@@ -574,10 +574,7 @@ footer .footlink:hover{color:var(--gold);text-decoration-color:var(--gold)}
      créerait un bloc conteneur et casserait le position:fixed du rail) -->
 <div class="dots" id="rail">
   <a href="#hero" data-l="Accueil" data-sec="hero" class="active"></a>
-  <a href="#wow" data-l="Soirée Ciné" data-sec="wow"></a>
-  <a href="#fit" data-l="Fit &amp; Faith" data-sec="fit"></a>
-  <a href="#resho" data-l="ResHo" data-sec="resho"></a>
-  <a href="#bbq" data-l="BBQ Géant" data-sec="bbq"></a>
+  __RAIL__
   <a href="#programme" data-l="Programme" data-sec="programme"></a>
 </div>
 
@@ -598,10 +595,10 @@ footer .footlink:hover{color:var(--gold);text-decoration-color:var(--gold)}
   <div class="scrollcue"><div class="m"></div><span>Défilez pour explorer</span></div>
 </section>
 
-<!-- ticker -->
+<!-- ticker (piste émise deux fois : la boucle du marquee doit être sans couture) -->
 <div class="ticker" aria-hidden="true"><div class="track">
-  <span>Soirée Ciné</span><span class="out">Fit &amp; Faith</span><span>ResHo Konnexion</span><span class="out">BBQ Géant</span><span>Un été de puissance</span>
-  <span>Soirée Ciné</span><span class="out">Fit &amp; Faith</span><span>ResHo Konnexion</span><span class="out">BBQ Géant</span><span>Un été de puissance</span>
+  __TICKER__
+  __TICKER__
 </div></div>
 
 <!-- manifesto -->
@@ -631,12 +628,7 @@ footer .footlink:hover{color:var(--gold);text-decoration-color:var(--gold)}
     <div class="jk reveal">Le voyage chromatique</div>
     <h2 class="reveal d1">Quatre activités.<br>Une seule <span class="gradient-text">famille</span>.</h2>
     <div class="jbar" aria-hidden="true"><i id="jbar-i"></i></div>
-    <div class="wc" id="jchips" aria-hidden="true">
-      <b style="--c:var(--violet)" data-jc="0">Soirée Ciné</b>
-      <b style="--c:var(--green)" data-jc="1">Fit &amp; Faith</b>
-      <b style="--c:var(--blue)" data-jc="2">ResHo Konnexion</b>
-      <b style="--c:var(--orange)" data-jc="3">BBQ Géant</b>
-    </div>
+    <div class="wc" id="jchips" aria-hidden="true">__JCHIPS__</div>
   </div>
 </section>
 
@@ -1010,36 +1002,51 @@ TBC = "à confirmer"
 # dans les données structurées (_event_ld).
 GRATUIT = "Gratuit"
 
-# Source unique des 4 événements. Les infos pratiques (lieu / quartier / horaire /
-# tarif) valent None tant qu'elles ne sont pas arrêtées : tout ce qui les affiche
-# (tuile du monde, timeline #programme, JSON-LD) en dérive, jamais de recopie.
+# Source unique des 4 événements, dans l'ordre chronologique (cf. l'assertion plus
+# bas). Les infos pratiques (lieu / quartier / horaire / tarif) valent None tant
+# qu'elles ne sont pas arrêtées : tout ce qui les affiche (tuile du monde, rail,
+# ticker, puces #journey, timeline #programme, JSON-LD) en dérive, jamais de recopie.
 # `cd` = libellé du compte à rebours du hero (« avant … »), avec son article.
+# `court` = libellé abrégé de l'infobulle du rail, quand le nom complet est trop long.
 EVENTS = [
-    dict(id="wow", num="01", kicker="Projection & Pop-corn", name="Soirée Ciné", date="Samedi 15 Août 2026",
+    dict(id="wow", kicker="Projection & Pop-corn", name="Soirée Ciné", date="Samedi 15 Août 2026",
          iso="2026-08-15T17:00:00", dur=3, sig="var(--violet)", cd="la Soirée Ciné",
          lieu="Université du Sahel", quartier="Mermoz", horaire="17h00", tarif=GRATUIT,
          promise="Une projection événement, du pop-corn, de l'émotion et un message qui touche le cœur.",
          mood="Nuit étoilée, tapis rouge, projecteur, magie du grand écran.",
          cues=["🎬 Ciné", "🍿 Pop-corn", "✨ Émotion", "🌙 Nuit"]),
-    dict(id="fit", num="02", kicker="Journée Sportive", name="Fit & Faith", date="Samedi 22 Août 2026",
-         iso="2026-08-22T09:00:00", dur=6, sig="var(--green)", cd="Fit & Faith",
-         lieu=None, quartier=None, horaire=None, tarif=GRATUIT,
-         promise="Tournois, défis fitness, échauffement collectif — bouger son corps, fortifier sa foi.",
-         mood="Énergie, sueur saine, dépassement de soi, corps & esprit alignés.",
-         cues=["🏃 Sport", "💪 Fitness", "🏅 Tournois", "🤝 Équipe"]),
-    dict(id="resho", num="03", kicker="Journée Business", name="ResHo Konnexion", date="Samedi 29 Août 2026",
-         iso="2026-08-29T09:00:00", dur=6, sig="var(--blue)", cd="ResHo Konnexion",
+    dict(id="resho", kicker="Journée Business", name="ResHo Konnexion", court="ResHo", date="Samedi 22 Août 2026",
+         iso="2026-08-22T09:00:00", dur=6, sig="var(--blue)", cd="ResHo Konnexion",
          lieu=None, quartier=None, horaire=None, tarif=None,
          promise="Networking chrétien, panels, pitchs et connexions d'affaires bénies.",
          mood="Réseau, ambition sanctifiée, échanges, opportunités, élégance sobre.",
          cues=["💼 Business", "🤝 Networking", "🎤 Panels", "🚀 Pitchs"]),
-    dict(id="bbq", num="04", kicker="Gospel BBQ", name="BBQ Géant", date="Samedi 5 Septembre 2026",
+    dict(id="fit", kicker="Journée Sportive", name="Fit & Faith", date="Samedi 29 Août 2026",
+         iso="2026-08-29T09:00:00", dur=6, sig="var(--green)", cd="Fit & Faith",
+         lieu=None, quartier=None, horaire=None, tarif=GRATUIT,
+         promise="Tournois, défis fitness, échauffement collectif — bouger son corps, fortifier sa foi.",
+         mood="Énergie, sueur saine, dépassement de soi, corps & esprit alignés.",
+         cues=["🏃 Sport", "💪 Fitness", "🏅 Tournois", "🤝 Équipe"]),
+    dict(id="bbq", kicker="Gospel BBQ", name="BBQ Géant", date="Samedi 5 Septembre 2026",
          iso="2026-09-05T14:00:00", dur=6, sig="var(--orange)", cd="le BBQ Géant",
          lieu=None, quartier=None, horaire=None, tarif=None,
          promise="Grillades, concert gospel, stands, ambiance festive — annoncer la bonne nouvelle en fête.",
          mood="Feu, braises, fumée, partage, grande tablée sous les étoiles.",
          cues=["🔥 Grillades", "🎶 Gospel", "🍢 Stands", "🎉 Fête"]),
 ]
+
+# Le compte à rebours du hero fait `EVENTS.find(e => e.date > now)` : il renvoie le
+# premier élément futur du TABLEAU, pas le plus proche dans le temps. L'ordre des
+# sections, la timeline et les numéros 01-04 supposent la même chose. Un garde-fou
+# plutôt qu'un sort() silencieux : si les dates et l'ordre divergent, c'est un choix
+# éditorial à trancher, pas quelque chose à corriger dans le dos de l'auteur.
+assert [e["iso"] for e in EVENTS] == sorted(e["iso"] for e in EVENTS), \
+    "EVENTS doit rester trié par date croissante (cf. nextEvent() côté page)"
+
+# Filigrane 01-04 des sections : dérivé du rang, il ne peut donc pas mentir après
+# une permutation.
+for _i, _e in enumerate(EVENTS):
+    _e["num"] = "%02d" % (_i + 1)
 
 def lieu_txt(e):
     """« Université du Sahel, Mermoz » — ou « à confirmer »."""
@@ -1094,6 +1101,30 @@ def world_html(e):
 </section>'''
 
 worlds = "".join(world_html(e) for e in EVENTS)
+
+# Les trois séquences d'événements du gabarit — rail latéral, ticker, puces
+# #journey. Elles étaient écrites en dur : trois copies à réordonner à la main au
+# moindre changement de calendrier, dont une (le ticker) en double exemplaire.
+# Aucune n'est ordonnée par le JS : le rail apparie data-sec à l'id de section et
+# les puces sont indexées en ordre DOM. C'est la lecture qui impose la
+# chronologie — les puces s'allument de gauche à droite juste au-dessus des
+# sections qu'elles annoncent.
+rail = "\n  ".join(
+    f'<a href="#{e["id"]}" data-l="{html.escape(e.get("court") or e["name"])}" data-sec="{e["id"]}"></a>'
+    for e in EVENTS)
+
+# 4 noms + la signature, la variante contour (.out) une position sur deux.
+TICKER_ITEMS = [e["name"] for e in EVENTS] + ["Un été de puissance"]
+ticker = "".join(
+    '<span%s>%s</span>' % (' class="out"' if i % 2 else "", html.escape(t))
+    for i, t in enumerate(TICKER_ITEMS))
+
+# La couleur vient de `sig` : elle voyage avec l'événement, pas avec le rang.
+jchips = "\n      ".join(
+    f'<b style="--c:{e["sig"]}" data-jc="{i}">{html.escape(e["name"])}</b>'
+    for i, e in enumerate(EVENTS))
+
+eventlist = ", ".join(html.escape(e["name"]) for e in EVENTS)
 
 # Timeline de la section #programme, dérivée de EVENTS. Elle répétait date, nom,
 # surtitre, lieu, horaire et tarif en dur : quatrième copie à resynchroniser à
@@ -1355,6 +1386,10 @@ jsonld_tag = ('<script type="application/ld+json">%s</script>'
 
 out = (HTML
        .replace("__WORLDS__", worlds)
+       .replace("__RAIL__", rail)
+       .replace("__TICKER__", ticker)
+       .replace("__JCHIPS__", jchips)
+       .replace("__EVENTLIST__", eventlist)
        .replace("__TIMELINE__", timeline)
        .replace("__COUNTDOWN__", json.dumps(
            [{"name": e["cd"], "date": e["iso"]} for e in EVENTS], ensure_ascii=False))
